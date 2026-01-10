@@ -42,37 +42,34 @@ export default function CreateNewDriver() {
         setDocuments((prev) => ({ ...prev, [key]: null }));
     };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-    const formData = new FormData();
+        const formData = new FormData();
 
-    Object.entries(driverDetails).forEach(([key, value]) => {
-        formData.append(key, value);
-    });
+        // Append driver details
+        Object.entries(driverDetails).forEach(([key, value]) => {
+            formData.append(key, value);
+        });
 
-    formData.append("profile_picture", documents.profile);
-    formData.append("driving_license", documents.license);
-    formData.append("aadhar_card", documents.adhar);
-    formData.append("vehicle_rc", documents.rc);
+        // Append documents only if they exist
+        if (documents.profile) formData.append("profile_picture", documents.profile);
+        if (documents.license) formData.append("driving_license", documents.license);
+        if (documents.adhar) formData.append("aadhar_card", documents.adhar);
+        if (documents.rc) formData.append("vehicle_rc", documents.rc);
 
-    console.log("FormData being sent:");
-    for (let pair of formData.entries()) {
-        console.log(pair[0], pair[1]);
-    }
-
-    try {
-        setLoading(true);
-        await createDriver(formData);
-        alert("Driver created successfully!");
-        navigate("/drivers");
-    } catch (err) {
-        console.error("Backend error:", err.response?.data);
-        alert("Failed to create driver: " + JSON.stringify(err.response?.data));
-    } finally {
-        setLoading(false);
-    }
-};
+        try {
+            setLoading(true);
+            await createDriver(formData); // API call
+            alert("Driver created successfully!");
+            navigate("/drivers"); // Go back to All Drivers
+        } catch (err) {
+            console.error(err);
+            alert("Failed to create driver. Please check your inputs.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <div className="min-h-screen bg-[#F6F8FB] flex justify-center py-10">

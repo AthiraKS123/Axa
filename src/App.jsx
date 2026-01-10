@@ -7,6 +7,8 @@ import AllDrivers from "./components/Drivers/AllDrivers";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminLayout from "./components/AdminLayout";
 import CreateNewDriver from "./components/Drivers/CreateNewDriver";
+import DriverDetails from "./components/Drivers/DriverDetails";
+import EditDriver from "./components/Drivers/EditDrivers";
 
 function App() {
   return (
@@ -23,7 +25,11 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/drivers" element={<AllDrivers />} />
-        <Route path="/drivers/create" element={<CreateNewDriver />} /> {/* New route */}
+        <Route path="/drivers/create" element={<CreateNewDriver />} /> 
+          <Route path="/drivers/:id" element={<DriverDetails />} />
+          <Route path="/drivers/:id/edit" element={<EditDriver />} />
+
+
       </Route>
 
       <Route path="*" element={<Navigate to="/login" />} />

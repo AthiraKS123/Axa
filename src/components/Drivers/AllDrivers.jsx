@@ -118,13 +118,20 @@ const AllDrivers = () => {
                   </span>
                 </td>
                 <td className="px-6 py-4">
-                  <button
-                    className="bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-blue-700 transition"
-                    onClick={() => alert(`Action clicked for ${driver.driver_name}`)}
-                  >
-                    Actions
-                  </button>
-                </td>
+  <button
+    className="bg-blue-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-blue-700 transition"
+    onClick={() => navigate(`/drivers/${driver.id}`)}
+  >
+    View
+  </button>
+   <button
+    className="bg-green-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-green-700 transition"
+    onClick={() => navigate(`/drivers/${driver.id}/edit`)}
+  >
+    Edit
+  </button>
+</td>
+
               </tr>
             ))}
 
