@@ -1,0 +1,16 @@
+import axiosInstance from "./axiosInstance";
+
+export const fetchAllDrivers = async () => {
+  const response = await axiosInstance.get("/admin/drivers/");
+  console.log(response,"ressssssss");
+  return response.data;
+};
+
+
+// Create a new driver
+export const createDriver = async (formData) => {
+  const response = await axiosInstance.post("/admin/drivers/", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return response.data;
+};

@@ -5,7 +5,7 @@ import Sidebar from "../Sidebar/Sidebar";
 const DashboardLayout = ({ children }) => {
   return (
     <div className="flex h-screen">
-      <Sidebar />
+      {/* <Sidebar /> */}
 
       <div className="flex-1 flex flex-col">
         <Header />

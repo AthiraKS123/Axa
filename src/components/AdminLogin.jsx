@@ -2,7 +2,6 @@ import { useState } from "react";
 import { loginAdmin } from "../api/LoginApi";
 import { useNavigate } from "react-router-dom";
 
-
 export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -12,7 +11,6 @@ export default function AdminLogin() {
     password: "",
   });
   const navigate = useNavigate();
-
 
   const [errors, setErrors] = useState({});
 
@@ -47,38 +45,34 @@ const handleSubmit = async () => {
 
   try {
     setLoading(true);
+
     const res = await loginAdmin(formData);
-    // Save access token
-localStorage.setItem("token", res.access);
+    console.log("LOGIN RESPONSE:", res);
 
-// optional: save refresh token if needed
-localStorage.setItem("refresh", res.refresh);
-
-// optional: save user info
-localStorage.setItem("user", JSON.stringify(res.user));
-
-// Redirect to dashboard
-navigate("/dashboard");
-
-    console.log("Login success:", res);
-
-    // Save token if backend returns one
-    if (res.token) {
-      localStorage.setItem("token", res.token);
+    // ✅ Save the access token in localStorage
+    if (res.access) {
+      localStorage.setItem("token", res.access);
+    } else {
+      alert("Login failed: no token returned");
+      return;
     }
 
-    alert("Login successful");
+    // Optional: save refresh token
+    if (res.refresh) {
+      localStorage.setItem("refresh", res.refresh);
+    }
 
-    // Clear form
-    setFormData({ username: "", password: "" });
-    setErrors({});
+    // Optional: save user info
+    if (res.user) {
+      localStorage.setItem("user", JSON.stringify(res.user));
+    }
 
     // Redirect to dashboard
     navigate("/dashboard");
   } catch (error) {
     console.error(error);
-    if (error?.response?.data) {
-      setErrors(error.response.data);
+    if (error?.response?.status === 401) {
+      setErrors({ password: "Invalid username or password" });
     } else {
       alert("Login failed");
     }
@@ -86,6 +80,7 @@ navigate("/dashboard");
     setLoading(false);
   }
 };
+
 
 
   return (
@@ -99,9 +94,12 @@ navigate("/dashboard");
       <div className="grid h-[calc(100vh-5rem)] lg:grid-cols-[3fr_2fr] xl:grid-cols-[4fr_2fr]">
         <div className="flex items-center justify-center bg-violet-50 px-6">
           <div className="w-full max-w-lg">
-            <h1 className="text-[28px] font-bold text-gray-900 mb-2">Admin Login</h1>
+            <h1 className="text-[28px] font-bold text-gray-900 mb-2">
+              Admin Login
+            </h1>
             <p className="text-[15px] leading-6 text-gray-600 mb-8 max-w-sm">
-              Clarity gives you the blocks and components you need to create a truly professional website.
+              Clarity gives you the blocks and components you need to create a
+              truly professional website.
             </p>
 
             <div className="bg-white rounded-3xl shadow-[0_24px_50px_-18px_rgba(0,0,0,0.15)] p-8 sm:p-10">
@@ -111,7 +109,9 @@ navigate("/dashboard");
 
               {/* Username */}
               <div className="mb-5">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Username
+                </label>
                 <input
                   name="username"
                   value={formData.username}
@@ -127,7 +127,9 @@ navigate("/dashboard");
 
               {/* Password */}
               <div className="mb-8">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Password
+                </label>
                 <div className="relative">
                   <input
                     name="password"
