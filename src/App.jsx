@@ -1,13 +1,35 @@
-import AdminLogin from "./components/AdminLogin"
-import AdminRegister from "./components/AdminRegister"
-import CreateDriver from "./CreateDriver"
+import { Routes, Route, Navigate } from "react-router-dom";
+import AdminLogin from "./components/AdminLogin";
+import AdminRegister from "./components/AdminRegister";
+import Dashboard from "./components/Dashboard/Dashboard";
+import AllDrivers from "./components/Drivers/AllDrivers";
+// import CreateDriver from "./components/Drivers/CreateDriver";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminLayout from "./components/AdminLayout";
+import CreateNewDriver from "./components/Drivers/CreateNewDriver";
 
 function App() {
   return (
-    <>
-    <CreateDriver/>
-    </>
-  )
+    <Routes>
+      <Route path="/login" element={<AdminLogin />} />
+      <Route path="/register" element={<AdminRegister />} />
+
+      <Route
+        element={
+          // <ProtectedRoute>
+            <AdminLayout />
+          // </ProtectedRoute>
+        }
+      >
+        <Route path=""/>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/drivers" element={<AllDrivers />} />
+        <Route path="/drivers/create" element={<CreateNewDriver />} /> {/* New route */}
+      </Route>
+
+      {/* <Route path="*" element={<Navigate to="/login" />} /> */}
+    </Routes>
+  );
 }
 
-export default App
+export default App;
