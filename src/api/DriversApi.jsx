@@ -16,7 +16,13 @@ export const createDriver = async (formData) => {
 };
 
 // api/DriversApi.js
+// export const updateDriver = (id, payload) => {
+//   return axiosInstance.patch(`/admin/drivers/${id}/`, payload);
+// };
+
 
 export const updateDriver = (id, payload) => {
-  return axiosInstance.patch(`/admin/drivers/${id}/`, payload);
+  return axiosInstance.put(`/admin/drivers/${id}/`, payload, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 };

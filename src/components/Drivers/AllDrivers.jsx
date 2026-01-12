@@ -2,14 +2,12 @@ import { useEffect, useState } from "react";
 import { fetchAllDrivers } from "../../api/DriversApi";
 import { useNavigate } from "react-router-dom"; // <-- import
 
-
 const AllDrivers = () => {
   const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-    const navigate = useNavigate(); // <-- hook
-
+  const navigate = useNavigate(); // <-- hook
 
   useEffect(() => {
     const loadDrivers = async () => {
@@ -28,10 +26,11 @@ const AllDrivers = () => {
   }, []);
 
   // Filter drivers based on search input
-  const filteredDrivers = drivers.filter((driver) =>
-    driver.driver_name.toLowerCase().includes(search.toLowerCase()) ||
-    driver.driver_id.toLowerCase().includes(search.toLowerCase()) ||
-    driver.area.toLowerCase().includes(search.toLowerCase())
+  const filteredDrivers = drivers.filter(
+    (driver) =>
+      driver.driver_name.toLowerCase().includes(search.toLowerCase()) ||
+      driver.driver_id.toLowerCase().includes(search.toLowerCase()) ||
+      driver.area.toLowerCase().includes(search.toLowerCase())
   );
 
   if (loading) {
@@ -41,9 +40,7 @@ const AllDrivers = () => {
   }
 
   if (error) {
-    return (
-      <div className="text-red-500 text-center mt-10">{error}</div>
-    );
+    return <div className="text-red-500 text-center mt-10">{error}</div>;
   }
 
   return (
@@ -101,10 +98,18 @@ const AllDrivers = () => {
           <tbody className="bg-white divide-y divide-gray-100">
             {filteredDrivers.map((driver) => (
               <tr key={driver.id} className="hover:bg-gray-50 transition">
-                <td className="px-6 py-4 text-sm text-gray-700">{driver.driver_id}</td>
-                <td className="px-6 py-4 text-sm text-gray-700">{driver.driver_name}</td>
-                <td className="px-6 py-4 text-sm text-gray-700">{driver.area}</td>
-                <td className="px-6 py-4 text-sm text-gray-700">{driver.phone_number}</td>
+                <td className="px-6 py-4 text-sm text-gray-700">
+                  {driver.driver_id}
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-700">
+                  {driver.driver_name}
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-700">
+                  {driver.area}
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-700">
+                  {driver.phone_number}
+                </td>
                 <td className="px-6 py-4">
                   <span
                     className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
@@ -118,20 +123,19 @@ const AllDrivers = () => {
                   </span>
                 </td>
                 <td className="px-6 py-4">
-  <button
-    className="bg-blue-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-blue-700 transition"
-    onClick={() => navigate(`/drivers/${driver.id}`)}
-  >
-    View
-  </button>
-   <button
-    className="bg-green-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-green-700 transition"
-    onClick={() => navigate(`/drivers/${driver.id}/edit`)}
-  >
-    Edit
-  </button>
-</td>
-
+                  <button
+                    className="bg-blue-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-blue-700 transition"
+                    onClick={() => navigate(`/drivers/${driver.id}`)}
+                  >
+                    View
+                  </button>
+                  <button
+                    className="m-1 bg-green-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-green-700 transition"
+                    onClick={() => navigate(`/drivers/${driver.id}/edit`)}
+                  >
+                    Edit
+                  </button>
+                </td>
               </tr>
             ))}
 
