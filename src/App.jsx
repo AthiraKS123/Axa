@@ -10,6 +10,7 @@ import CreateNewDriver from "./components/Drivers/CreateNewDriver";
 import DriverDetails from "./components/Drivers/DriverDetails";
 import EditDriver from "./components/Drivers/EditDrivers";
 import PendingCustomers from "./components/Customers/PendingRequests";
+import ApprovedCustomers from "./components/Customers/ApprovedCustomers";
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
         <Route path="/drivers/:id" element={<DriverDetails />} />
         <Route path="/drivers/:id/edit" element={<CreateNewDriver />} />
         <Route path="/customers/pending" element={<PendingCustomers />} />
+        <Route path="/customers/approved" element={<ApprovedCustomers />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/login" />} />
