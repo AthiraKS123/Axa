@@ -16,4 +16,3 @@ export const fetchCustomerDetails = async (customer_id) => {
   const response = await axiosInstance.get(`/admin/customers/${customer_id}/`);
   return response.data;
 };
-};

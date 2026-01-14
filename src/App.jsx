@@ -9,7 +9,9 @@ import AdminLayout from "./components/AdminLayout";
 import CreateNewDriver from "./components/Drivers/CreateNewDriver";
 import DriverDetails from "./components/Drivers/DriverDetails";
 import EditDriver from "./components/Drivers/EditDrivers";
-import PendingCustomers from "./components/Customers/PendingRequests";
+import AddProduct from "./components/Store/AddProduct";
+import AddCategory from "./components/Store/AddCategory";
+
 
 function App() {
   return (
@@ -24,16 +26,18 @@ function App() {
           // </ProtectedRoute>
         }
       >
-        <Route path=""/>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/drivers" element={<AllDrivers />} />
         <Route path="/drivers/create" element={<CreateNewDriver />} />
         <Route path="/drivers/:id" element={<DriverDetails />} />
         <Route path="/drivers/:id/edit" element={<CreateNewDriver />} />
-        <Route path="/customers/pending" element={<PendingCustomers />} />
+        <Route path="/add-product" element={<AddProduct/>}/>
+        <Route path="/add-category" element={<AddCategory/>}/>
+        {/* <Route path="/customers/pending" element={<PendingCustomers />} />
+        <Route path="/customers/approved" element={<ApprovedCustomers />} /> */}
       </Route>
 
-      {/* <Route path="*" element={<Navigate to="/login" />} /> */}
+      <Route path="*" element={<Navigate to="/login" />} />
     </Routes>
   );
 }

@@ -51,7 +51,7 @@ export default function AdminLogin() {
 
       // ✅ ACCESS TOKEN (required)
       if (res?.access) {
-        localStorage.setItem("adminToken", res.access);
+        localStorage.setItem("Token", res.access);
       } else {
         alert("Login failed: no access token");
         return;
