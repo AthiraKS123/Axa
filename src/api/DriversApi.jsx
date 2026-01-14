@@ -26,3 +26,11 @@ export const updateDriver = (id, payload) => {
     headers: { "Content-Type": "multipart/form-data" },
   });
 };
+
+//active inactive
+export const updateDriverStatus = async (id, is_active) => {
+  const response = await axiosInstance.patch(`/admin/drivers/${id}/status/`, {
+    is_active,
+  });
+  return response.data;
+};

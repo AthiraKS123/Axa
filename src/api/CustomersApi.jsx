@@ -1,53 +1,148 @@
+// // import axiosInstance from "./axiosInstance";
+
 // import axiosInstance from "./axiosInstance";
 
+// // Fetch pending customers
+// export const fetchPendingCustomers = async (params = {}) => {
+//   const response = await axiosInstance.get(
+//     "/admin/customers/pending/",
+//     { params } // page, limit, search, area
+//   );
+//   return response.data;
+// };
+
+// export const fetchCustomerDetails = async (customer_id) => {
+//   const response = await axiosInstance.get(`/admin/customers/${customer_id}/`);
+//   return response.data;
+// };
+
+// // Fetch approved customers
+// export const fetchApprovedCustomers = async (params = {}) => {
+//   const response = await axiosInstance.get("/admin/customers/approved/", {
+//     params,
+//   });
+//   return response.data; // { count, next, previous, results }
+// };
+
+
+
+
+// // 🔹 GET pending customers
+// export const getPendingCustomers = async (params) => {
+//   const res = await axiosInstance.get("/admin/customers/pending/", {
+//     params,
+//   });
+//   return res.data;
+// };
+
+
+
+// //Approve customer request
+// // export const approveCustomer = async (customer_id) => {
+// //   const response = await axiosInstance.put(
+// //     `/admin/customers/${customer_id}/approve/`,
+// //     {
+// //       is_approved: true,
+// //     }
+// //   );
+// //   return response.data;
+// // };
+
+// export const approveCustomer = async (customer_id, isApproved = true) => {
+//   const response = await axiosInstance.put(
+//     `/admin/customers/${customer_id}/approve/`,
+//     {
+//       is_approved: isApproved,
+//     }
+//   );
+//   return response.data;
+// };
+
+
+
+
+
+// CustomersApi.jsx
 import axiosInstance from "./axiosInstance";
 
+// ----------------------
 // Fetch pending customers
+// ----------------------
 export const fetchPendingCustomers = async (params = {}) => {
-  const response = await axiosInstance.get(
-    "/admin/customers/pending/",
-    { params } // page, limit, search, area
-  );
-  return response.data;
+  try {
+    const response = await axiosInstance.get("/admin/customers/pending/", {
+      params, // page, limit, search, area
+    });
+
+    // Normalize each customer to always have customer_id
+    const normalized = response.data.results.map((c) => ({
+      ...c,
+      customer_id: c.customer_id || c.id,
+    }));
+
+    return { ...response.data, results: normalized };
+  } catch (error) {
+    console.error("Error fetching pending customers:", error.response || error);
+    throw error;
+  }
 };
 
-export const fetchCustomerDetails = async (customer_id) => {
-  const response = await axiosInstance.get(`/admin/customers/${customer_id}/`);
-  return response.data;
-};
-
+// ----------------------
 // Fetch approved customers
+// ----------------------
 export const fetchApprovedCustomers = async (params = {}) => {
-  const response = await axiosInstance.get("/admin/customers/approved/", {
-    params,
-  });
-  return response.data; // { count, next, previous, results }
+  try {
+    const response = await axiosInstance.get("/admin/customers/approved/", {
+      params,
+    });
+    return response.data; // { count, next, previous, results }
+  } catch (error) {
+    console.error("Error fetching approved customers:", error.response || error);
+    throw error;
+  }
 };
 
-
-
-
-// 🔹 GET pending customers
-export const getPendingCustomers = async (params) => {
-  const res = await axiosInstance.get("/admin/customers/pending/", {
-    params,
-  });
-  return res.data;
+// ----------------------
+// Fetch single customer details
+// ----------------------
+export const fetchCustomerDetails = async (customer_id) => {
+  try {
+    const response = await axiosInstance.get(`/admin/customers/${customer_id}/`);
+    return {
+      ...response.data,
+      customer_id: response.data.customer_id || response.data.id,
+    };
+  } catch (error) {
+    console.error("Error fetching customer details:", error.response || error);
+    throw error;
+  }
 };
 
-
-
-//Approve customer request
-export const approveCustomer = async (customer_id) => {
-  const response = await axiosInstance.put(
+// ----------------------
+// Approve or reject customer
+// ----------------------
+export const approveCustomer = async (customer_id, isApproved = true) => {
+  // send as JSON, include false explicitly
+  const response = await axiosInstance.patch(
     `/admin/customers/${customer_id}/approve/`,
+    { is_approved: isApproved }, 
     {
-      is_approved: true,
+      headers: { "Content-Type": "application/json" }
     }
   );
   return response.data;
 };
 
-
-
-
+// ----------------------
+// Reject customer
+// ----------------------
+export const rejectCustomer = async (customer_id) => {
+  const response = await axiosInstance.patch(
+    `/admin/customers/${customer_id}/reject/`,
+    {}, // usually empty body for reject
+    {
+      headers: { "Content-Type": "application/json" },
+    }
+  );
+  return response.data;
+};

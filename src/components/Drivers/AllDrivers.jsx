@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchAllDrivers } from "../../api/DriversApi";
+import { fetchAllDrivers, updateDriverStatus } from "../../api/DriversApi";
 import { useNavigate } from "react-router-dom"; // <-- import
 
 const AllDrivers = () => {
@@ -7,7 +7,47 @@ const AllDrivers = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const navigate = useNavigate(); // <-- hook
+  const navigate = useNavigate();
+  const [driverStatus, setDriverStatus] = useState({});
+
+  useEffect(() => {
+    const loadDrivers = async () => {
+      try {
+        const data = await fetchAllDrivers();
+        setDrivers(data.results);
+
+        // Initialize status (all active by default)
+        const statusMap = {};
+        data.results.forEach((driver) => {
+          statusMap[driver.id] = true; // true = Active, false = Inactive
+        });
+        setDriverStatus(statusMap);
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load drivers");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDrivers();
+  }, []);
+
+  const toggleStatus = async (driverId) => {
+    try {
+      const newStatus = !driverStatus[driverId]; // toggle
+      // Call API
+      await updateDriverStatus(driverId, newStatus);
+      // Update UI
+      setDriverStatus((prev) => ({
+        ...prev,
+        [driverId]: newStatus,
+      }));
+    } catch (err) {
+      console.error("Failed to update status:", err);
+      alert("Failed to update driver status");
+    }
+  };
 
   useEffect(() => {
     const loadDrivers = async () => {
@@ -86,9 +126,7 @@ const AllDrivers = () => {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Phone
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </th>
+
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Actions
               </th>
@@ -110,18 +148,7 @@ const AllDrivers = () => {
                 <td className="px-6 py-4 text-sm text-gray-700">
                   {driver.phone_number}
                 </td>
-                <td className="px-6 py-4">
-                  <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
-                      ${
-                        driver.status === "PENDING"
-                          ? "bg-yellow-100 text-yellow-800"
-                          : "bg-green-100 text-green-800"
-                      }`}
-                  >
-                    {driver.status}
-                  </span>
-                </td>
+
                 <td className="px-6 py-4">
                   <button
                     className="bg-blue-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-blue-700 transition"
@@ -134,6 +161,16 @@ const AllDrivers = () => {
                     onClick={() => navigate(`/drivers/${driver.id}/edit`)}
                   >
                     Edit
+                  </button>
+                  <button
+                    className={`px-3 py-1 rounded-md text-xs font-medium transition ${
+                      driverStatus[driver.id]
+                        ? "bg-teal-500 hover:bg-teal-700 text-white"
+                        : "bg-gray-300 hover:bg-gray-400 text-gray-800"
+                    }`}
+                    onClick={() => toggleStatus(driver.id)}
+                  >
+                    {driverStatus[driver.id] ? "Active" : "Inactive"}
                   </button>
                 </td>
               </tr>

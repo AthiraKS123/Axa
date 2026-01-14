@@ -59,23 +59,22 @@ const Sidebar = () => {
         </div>
 
         {/* Drivers */}
-       {/* Drivers */}
-<div className="mt-4">
-  <p className="px-4 text-xs text-gray-400 uppercase mb-1">Drivers</p>
+        {/* Drivers */}
+        <div className="mt-4">
+          <p className="px-4 text-xs text-gray-400 uppercase mb-1">Drivers</p>
 
-  <div className="ml-4 space-y-1">
-    <NavLink to="/drivers" className={linkClass}>
-      <Truck size={18} />
-      All Drivers
-    </NavLink>
+          <div className="ml-4 space-y-1">
+            <NavLink to="/drivers" className={linkClass}>
+              <Truck size={18} />
+              All Drivers
+            </NavLink>
 
-    <NavLink to="/drivers/create" className={linkClass}>
-      <Truck size={18} />
-      Create New Driver
-    </NavLink>
-  </div>
-</div>
-
+            <NavLink to="/drivers/create" className={linkClass}>
+              <Truck size={18} />
+              Create New Driver
+            </NavLink>
+          </div>
+        </div>
 
         {/* Reports */}
         <div className="mt-4">
