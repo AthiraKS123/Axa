@@ -21,7 +21,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://192.168.1.46:8080',   // your Django LAN backend
+        target: 'http://192.168.1.8:8010',   // your Django LAN backend
         changeOrigin: true,
         secure: false,
       },

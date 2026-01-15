@@ -14,7 +14,7 @@ export default function UpcomingOrders() {
     try {
       setLoading(true);
       const data = await fetchUpcomingOrders();
-      setOrders(data.results); // 👈 important
+      setOrders(data.results);
     } catch (err) {
       console.error(err);
       setError("Failed to load orders");
@@ -41,9 +41,7 @@ export default function UpcomingOrders() {
       {/* Filters */}
       <div className="bg-white p-4 rounded-xl shadow-sm mb-6">
         <div className="flex items-center gap-6">
-          <span className="text-sm font-medium text-indigo-600">
-            Filters
-          </span>
+          <span className="text-sm font-medium text-indigo-600">Filters</span>
 
           <select className="filter-select">
             <option>All Categories</option>
@@ -60,34 +58,30 @@ export default function UpcomingOrders() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm overflow-hidden pl-7">
         {loading ? (
-          <div className="p-6 text-center text-gray-500">
-            Loading orders...
-          </div>
+          <div className="p-6 text-center text-gray-500">Loading orders...</div>
         ) : error ? (
-          <div className="p-6 text-center text-red-500">
-            {error}
-          </div>
+          <div className="p-6 text-center text-red-500">{error}</div>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500">
+<table className="w-full text-sm table-fixed border-separate border-spacing-y-4">
+            <thead className="bg-gray-50 text-gray-600">
               <tr>
-                <th className="th">Sl No</th>
-                <th className="th">Order Id</th>
-                <th className="th">Customer</th>
-                <th className="th">Area</th>
-                <th className="th">Delivery Date</th>
-                <th className="th">Status</th>
+                <th className="th text-left">Sl No</th>
+                <th className="th text-left">Order Id</th>
+                <th className="th text-left">Customer</th>
+                <th className="th text-left">Area</th>
+                <th className="th text-left">Delivery Date</th>
+                <th className="th text-left">Status</th>
                 <th className="th text-center">Actions</th>
               </tr>
             </thead>
 
-            <tbody>
+            <tbody className="divide-y divide-gray-100">
               {orders.map((order, index) => (
                 <tr
                   key={order.order_id}
-                  className="border-t hover:bg-gray-50"
+                  className="hover:bg-indigo-50/40 transition"
                 >
                   <td className="td">
                     {(index + 1).toString().padStart(2, "0")}
@@ -99,12 +93,12 @@ export default function UpcomingOrders() {
                     {new Date(order.delivery_date).toLocaleDateString()}
                   </td>
                   <td className="td">
-                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-orange-50 text-orange-500 border border-orange-200">
-                      Upcoming
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-600">
+                      {order.status}
                     </span>
                   </td>
                   <td className="td text-center">
-                    <button className="px-4 py-1.5 text-indigo-500 border border-indigo-400 rounded-full text-xs hover:bg-indigo-50">
+                    <button className="px-4 py-1.5 text-indigo-600 border border-indigo-300 rounded-full text-xs font-medium hover:bg-indigo-100 transition">
                       View
                     </button>
                   </td>
