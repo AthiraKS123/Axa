@@ -12,6 +12,12 @@ import EditDriver from "./components/Drivers/EditDrivers";
 import PendingCustomers from "./components/Customers/PendingRequests";
 import ApprovedCustomers from "./components/Customers/ApprovedCustomers";
 import UpcomingOrders from "./components/Orders/UpcomingOrders";
+import AddProduct from "./components/Store/AllProducts";
+import AddCategory from "./components/Store/AddCategory";
+import ViewUpcomingOrders from "./components/Orders/ViewUpcomingOrders";
+import ViewProductModal from "./components/Store/ViewProductModal";
+import AllProducts from "./components/Store/AllProducts";
+
 
 function App() {
   return (
@@ -34,7 +40,19 @@ function App() {
         <Route path="/customers/pending" element={<PendingCustomers />} />
         <Route path="/customers/approved" element={<ApprovedCustomers />} />
                 <Route path="/orders/upcoming" element={<UpcomingOrders />} />
+                <Route path="/upcoming-orders/:orderId" element={<ViewUpcomingOrders />} />
 
+{/* 
+        <Route path="/add-product" element={<AllProducts/>}/>
+        <Route path="/products" element={<ViewProductModal />} /> */}
+
+        <Route path="/add-product" element={<AllProducts />} />
+<Route path="/products/:productId" element={<ViewProductModal />} />
+
+
+        <Route path="/add-category" element={<AddCategory/>}/>
+        {/* <Route path="/customers/pending" element={<PendingCustomers />} />
+        <Route path="/customers/approved" element={<ApprovedCustomers />} /> */}
       </Route>
 
       <Route path="*" element={<Navigate to="/login" />} />

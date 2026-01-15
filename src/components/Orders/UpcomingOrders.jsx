@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { fetchUpcomingOrders } from "../../api/OrdersApi";
+import { useNavigate } from "react-router-dom";
 
 export default function UpcomingOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     getOrders();
@@ -21,6 +24,10 @@ export default function UpcomingOrders() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleView = (orderId) => {
+    navigate(`/upcoming-orders/${orderId}`);
   };
 
   return (
@@ -64,7 +71,7 @@ export default function UpcomingOrders() {
         ) : error ? (
           <div className="p-6 text-center text-red-500">{error}</div>
         ) : (
-<table className="w-full text-sm table-fixed border-separate border-spacing-y-4">
+          <table className="w-full text-sm table-fixed border-separate border-spacing-y-4">
             <thead className="bg-gray-50 text-gray-600">
               <tr>
                 <th className="th text-left">Sl No</th>
@@ -98,7 +105,10 @@ export default function UpcomingOrders() {
                     </span>
                   </td>
                   <td className="td text-center">
-                    <button className="px-4 py-1.5 text-indigo-600 border border-indigo-300 rounded-full text-xs font-medium hover:bg-indigo-100 transition">
+                    <button
+                      onClick={() => handleView(order.order_id)}
+                      className="px-4 py-1.5 text-indigo-600 border border-indigo-300 rounded-full text-xs font-medium hover:bg-indigo-100 transition"
+                    >
                       View
                     </button>
                   </td>
@@ -108,7 +118,7 @@ export default function UpcomingOrders() {
           </table>
         )}
 
-        {/* Pagination (UI only for now) */}
+        {/* Pagination UI */}
         <div className="flex justify-center items-center gap-2 p-4 text-sm text-gray-500">
           <button className="hover:text-indigo-600">‹ Previous</button>
           <button className="w-7 h-7 flex items-center justify-center rounded bg-indigo-500 text-white">

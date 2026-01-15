@@ -36,50 +36,49 @@ export default function AdminLogin() {
     return newErrors;
   };
 
-const handleSubmit = async () => {
-  const validationErrors = validate();
-  if (Object.keys(validationErrors).length > 0) {
-    setErrors(validationErrors);
-    return;
-  }
-
-  try {
-    setLoading(true);
-
-    const res = await loginAdmin(formData);
-    console.log("LOGIN RESPONSE:", res);
-
-    // ✅ Save the access token in localStorage
-    if (res.access) {
-      localStorage.setItem("token", res.access);
-    } else {
-      alert("Login failed: no token returned");
+  const handleSubmit = async () => {
+    const validationErrors = validate();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
       return;
     }
 
-    // Optional: save refresh token
-    if (res.refresh) {
-      localStorage.setItem("refresh", res.refresh);
-    }
+    try {
+      setLoading(true);
 
-    // Optional: save user info
-    if (res.user) {
-      localStorage.setItem("user", JSON.stringify(res.user));
-    }
+      const res = await loginAdmin(formData);
+      console.log("LOGIN RESPONSE:", res);
 
-    // Redirect to dashboard
-    navigate("/dashboard");
-  } catch (error) {
-    console.error(error);
-    if (error?.response?.status === 401) {
-      setErrors({ password: "Invalid username or password" });
-    } else {
-      alert("Login failed");
+      // ✅ ACCESS TOKEN (required)
+      if (res?.access) {
+        localStorage.setItem("Token", res.access);
+      } else {
+        alert("Login failed: no access token");
+        return;
+      }
+
+      // Optional
+      if (res?.refresh) {
+        localStorage.setItem("refreshToken", res.refresh);
+      }
+
+      if (res?.user) {
+        localStorage.setItem("adminUser", JSON.stringify(res.user));
+      }
+
+      navigate("/dashboard");
+    } catch (error) {
+      console.error(error);
+      if (error?.response?.status === 401) {
+        setErrors({ password: "Invalid username or password" });
+      } else {
+        alert("Login failed");
+      }
+    } finally {
+      setLoading(false);
     }
-  } finally {
-    setLoading(false);
-  }
-};
+  };
+
 
 
 

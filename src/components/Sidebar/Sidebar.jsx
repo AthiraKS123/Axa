@@ -6,10 +6,12 @@ import {
   Truck,
   BarChart2,
   Bell,
-  Settings,
+  Settings,PackagePlus, FolderPlus 
+
 } from "lucide-react";
 
 const Sidebar = () => {
+
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition
      ${
@@ -42,6 +44,19 @@ const Sidebar = () => {
           <NavLink to="/orders/completed" className={linkClass}>
             <ShoppingBag size={18} />
             Completed Orders
+          </NavLink>
+        </div>
+
+             {/* Store*/}
+        <div className="mt-4">
+          <p className="px-4 text-xs text-gray-400 uppercase mb-1">Store</p>
+          <NavLink to="/add-product" className={linkClass}>
+            <PackagePlus size={18} />
+            Add Product
+          </NavLink>
+          <NavLink to="/add-category" className={linkClass}>
+            <FolderPlus size={18} />
+            Add Category
           </NavLink>
         </div>
 
