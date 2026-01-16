@@ -14,6 +14,8 @@ export default function AdminLogin() {
 
   const [errors, setErrors] = useState({});
 
+  
+
   // Handle input changes
   const handleChange = (e) => {
     setFormData({
@@ -36,49 +38,69 @@ export default function AdminLogin() {
     return newErrors;
   };
 
+  // const handleSubmit = async () => {
+  //   const validationErrors = validate();
+  //   if (Object.keys(validationErrors).length > 0) {
+  //     setErrors(validationErrors);
+  //     return;
+  //   }
+
+  //   try {
+  //     setLoading(true);
+
+  //     const res = await loginAdmin(formData);
+  //     console.log("LOGIN RESPONSE:", res);
+
+  //     // ✅ ACCESS TOKEN (required)
+  //     if (res?.access) {
+  //       localStorage.setItem("Token", res.access);
+  //     } else {
+  //       alert("Login failed: no access token");
+  //       return;
+  //     }
+
+  //     // Optional
+  //     if (res?.refresh) {
+  //       localStorage.setItem("refreshToken", res.refresh);
+  //     }
+
+  //     if (res?.user) {
+  //       localStorage.setItem("adminUser", JSON.stringify(res.user));
+  //     }
+
+  //     navigate("/dashboard");
+  //   } catch (error) {
+  //     console.error(error);
+  //     if (error?.response?.status === 401) {
+  //       setErrors({ password: "Invalid username or password" });
+  //     } else {
+  //       alert("Login failed");
+  //     }
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+
+
   const handleSubmit = async () => {
-    const validationErrors = validate();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
+  try {
+    setLoading(true);
+
+    const res = await loginAdmin(formData); // API handles storage
+
+    if (!res?.access) {
+      alert("Login failed");
       return;
     }
 
-    try {
-      setLoading(true);
-
-      const res = await loginAdmin(formData);
-      console.log("LOGIN RESPONSE:", res);
-
-      // ✅ ACCESS TOKEN (required)
-      if (res?.access) {
-        localStorage.setItem("Token", res.access);
-      } else {
-        alert("Login failed: no access token");
-        return;
-      }
-
-      // Optional
-      if (res?.refresh) {
-        localStorage.setItem("refreshToken", res.refresh);
-      }
-
-      if (res?.user) {
-        localStorage.setItem("adminUser", JSON.stringify(res.user));
-      }
-
-      navigate("/dashboard");
-    } catch (error) {
-      console.error(error);
-      if (error?.response?.status === 401) {
-        setErrors({ password: "Invalid username or password" });
-      } else {
-        alert("Login failed");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
+    navigate("/dashboard");
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setLoading(false);
+  }
+};
 
 
 

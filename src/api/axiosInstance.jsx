@@ -40,6 +40,39 @@
 // export default axiosInstance;
 
 
+
+
+
+
+// import axios from "axios";
+
+// const axiosInstance = axios.create({
+//   baseURL: "/api",
+//   headers: {
+//     "Content-Type": "application/json",
+//   },
+// });
+
+// axiosInstance.interceptors.request.use((config) => {
+//   const token = localStorage.getItem("Token");
+
+//   if (
+//     token &&
+//     !config.url.includes("/login") &&
+//     !config.url.includes("/register")
+//   ) {
+//     config.headers.Authorization = `Bearer ${token}`;
+//   }
+
+//   return config;
+// });
+
+// export default axiosInstance;
+
+
+
+
+
 import axios from "axios";
 
 const axiosInstance = axios.create({
@@ -49,18 +82,21 @@ const axiosInstance = axios.create({
   },
 });
 
-axiosInstance.interceptors.request.use((config) => {
-  const token = localStorage.getItem("Token");
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const accessToken = localStorage.getItem("accessToken"); // ✅ CORRECT KEY
 
-  if (
-    token &&
-    !config.url.includes("/login") &&
-    !config.url.includes("/register")
-  ) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+    if (
+      accessToken &&
+      !config.url.includes("/login") &&
+      !config.url.includes("/register")
+    ) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
 
-  return config;
-});
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 export default axiosInstance;

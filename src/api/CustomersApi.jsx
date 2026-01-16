@@ -146,3 +146,24 @@ export const rejectCustomer = async (customer_id) => {
   );
   return response.data;
 };
+
+
+export const fetchRejectedCustomers = async (params = {}) => {
+  try {
+    const response = await axiosInstance.get(
+      "/admin/customers/rejected/",
+      { params }
+    );
+
+    // normalize id -> customer_id
+    const normalized = response.data.results.map((c) => ({
+      ...c,
+      customer_id: c.customer_id || c.id,
+    }));
+
+    return { ...response.data, results: normalized };
+  } catch (error) {
+    console.error("Error fetching rejected customers:", error.response || error);
+    throw error;
+  }
+};
