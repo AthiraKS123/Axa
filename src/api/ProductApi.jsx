@@ -40,3 +40,11 @@ export const updateProduct = async (productId, formData) => {
   );
   return res.data;
 };
+
+// ✅ DELETE product
+export const deleteProduct = async (productId) => {
+  const res = await axiosInstance.delete(
+    `/admin/products/${productId}/`
+  );
+  return res.data;
+};

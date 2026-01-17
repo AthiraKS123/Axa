@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { fetchAllProducts, fetchProductById } from "../../api/ProductApi";
 import { Eye } from "lucide-react";
 import { Pencil } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { deleteProduct } from "../../api/ProductApi";
+
 
 import AddProductModal from "./AddProductModal";
 import { useNavigate } from "react-router-dom";
@@ -16,20 +19,39 @@ const AllProducts = () => {
   const [viewLoading, setViewLoading] = useState(false);
   const [editProduct, setEditProduct] = useState(null);
 
+  const handleEdit = async (productId) => {
+    try {
+      // Reset first so React notices the modal should re-render
+      setEditProduct(null);
 
-const handleEdit = async (productId) => {
+      const data = await fetchProductById(productId);
+      setEditProduct(data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDelete = async (productId) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this product?"
+  );
+
+  if (!confirmDelete) return;
+
   try {
-    // Reset first so React notices the modal should re-render
-    setEditProduct(null);
+    await deleteProduct(productId);
 
-    const data = await fetchProductById(productId);
-    setEditProduct(data);
-  } catch (err) {
-    console.error(err);
+    // Remove from UI immediately
+    setProducts((prev) =>
+      prev.filter((product) => product.id !== productId)
+    );
+  } catch (error) {
+    console.error("Delete failed:", error);
+    alert("Failed to delete product");
   }
 };
 
-  
+
   // useEffect(() => {
   //   fetchAllProducts().then((data) => {
   //     setProducts(Array.isArray(data) ? data : data?.results ?? []);
@@ -53,7 +75,7 @@ const handleEdit = async (productId) => {
   useEffect(() => {
     const loadProducts = async () => {
       const data = await fetchAllProducts();
-      setProducts(Array.isArray(data) ? data : data?.results ?? []);
+      setProducts(Array.isArray(data) ? data : (data?.results ?? []));
     };
     loadProducts();
   }, []);
@@ -108,7 +130,7 @@ const handleEdit = async (productId) => {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
                 Price
               </th>
-              
+
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">
                 Actions
               </th>
@@ -146,11 +168,18 @@ const handleEdit = async (productId) => {
                     <Eye size={14} />
                     View
                   </button>
-                 <button
-    onClick={() => handleEdit(product.id)}
-    className="inline-flex items-center gap-1 px-3 py-1 border border-green-500 text-green-600 rounded-full text-xs hover:bg-green-50"
+                  <button
+                    onClick={() => handleEdit(product.id)}
+                    className="inline-flex items-center gap-1 px-3 py-1 border border-green-500 text-green-600 rounded-full text-xs hover:bg-green-50"
+                  >
+                    <Pencil size={14} /> Edit
+                  </button>
+                   <button
+    onClick={() => handleDelete(product.id)}
+    className="inline-flex items-center gap-1 px-3 py-1 border border-red-500 text-red-600 rounded-full text-xs hover:bg-red-50"
   >
-    <Pencil size={14} /> Edit
+    <Trash2 size={14} />
+    Delete
   </button>
                 </td>
               </tr>
@@ -184,21 +213,18 @@ const handleEdit = async (productId) => {
         />
       )}
       {editProduct && (
-  <AddProductModal
-    mode="edit"
-    product={editProduct}
-    onClose={() => setEditProduct(null)}
-    onSuccess={(updatedProduct) => {
-      setProducts((prev) =>
-        prev.map((p) =>
-          p.id === updatedProduct.id ? updatedProduct : p
-        )
-      );
-      setEditProduct(null);
-    }}
-  />
-)}
-
+        <AddProductModal
+          mode="edit"
+          product={editProduct}
+          onClose={() => setEditProduct(null)}
+          onSuccess={(updatedProduct) => {
+            setProducts((prev) =>
+              prev.map((p) => (p.id === updatedProduct.id ? updatedProduct : p))
+            );
+            setEditProduct(null);
+          }}
+        />
+      )}
     </div>
   );
 };
