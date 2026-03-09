@@ -14,3 +14,13 @@ export const fetchAllProducts = async () => {
     throw error; 
   }
 };
+
+
+export const addNewProduct = async (formData) => {
+  const res = await axiosInstance.post(
+    "/admin/products/",
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } }
+  );
+  return res.data;
+};

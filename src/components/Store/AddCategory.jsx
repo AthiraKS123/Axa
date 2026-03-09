@@ -94,7 +94,7 @@ const AllCategories = () => {
                 <td className="px-6 py-4 text-sm">#{cat.id}</td>
                 <td className="px-6 py-4 text-sm font-medium">{cat.name}</td>
                 <td className="px-6 py-4 text-sm text-gray-600">{cat.description}</td>
-                <td className="px-6 py-4">
+                {/* <td className="px-6 py-4">
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${
                       cat.is_active
@@ -104,7 +104,7 @@ const AllCategories = () => {
                   >
                     {cat.is_active ? "Active" : "Inactive"}
                   </span>
-                </td>
+                </td> */}
                 <td className="px-6 py-4 text-sm">
                   {new Date(cat.created_at).toLocaleDateString()}
                 </td>

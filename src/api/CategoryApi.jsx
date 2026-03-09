@@ -16,3 +16,8 @@ export const addNewCategory = async (payload) => {
   );
   return response.data;
 };
+
+export const DeleteCategory = async (category_id) => {
+  const response = await axiosInstance.delete(`admin/categories/${category_id}`)
+  return response.data
+}

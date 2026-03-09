@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { fetchAllProducts } from "../../api/ProductApi";
 import { Eye } from "lucide-react";
+import AddProductModal from "./AddProductModal";
 
 const AllProducts = () => {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
-  const navigate = useNavigate();
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -19,7 +19,7 @@ const AllProducts = () => {
   const filteredProducts = products.filter(
     (p) =>
       p.name?.toLowerCase().includes(search.toLowerCase()) ||
-      p.category?.toLowerCase().includes(search.toLowerCase())
+      p.category_name?.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -38,7 +38,7 @@ const AllProducts = () => {
           />
 
           <button
-            onClick={() => navigate("/products/create")}
+            onClick={() => setShowModal(true)}
             className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700"
           >
             + Add Product
@@ -84,25 +84,22 @@ const AllProducts = () => {
                   {product.name}
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-600">
-                  {product.category}
+                  {product.category_name}
                 </td>
                 <td className="px-6 py-4 text-sm">₹ {product.price}</td>
                 <td className="px-6 py-4">
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                      product.status === "active"
+                      product.is_active
                         ? "bg-green-100 text-green-800"
                         : "bg-red-100 text-red-800"
                     }`}
                   >
-                    {product.status}
+                    {product.is_active ? "Active" : "Inactive"}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-center">
-                  <button
-                    onClick={() => navigate(`/products/${product.id}`)}
-                    className="inline-flex items-center gap-1 px-4 py-1 border border-blue-500 text-blue-500 rounded-full text-xs hover:bg-blue-50"
-                  >
+                  <button className="inline-flex items-center gap-1 px-4 py-1 border border-blue-500 text-blue-500 rounded-full text-xs hover:bg-blue-50">
                     <Eye size={14} />
                     View
                   </button>
@@ -120,6 +117,17 @@ const AllProducts = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Add Product Modal */}
+      {showModal && (
+        <AddProductModal
+          onClose={() => setShowModal(false)}
+          onSuccess={(newProduct) => {
+            setProducts((prev) => [newProduct, ...prev]);
+            setShowModal(false);
+          }}
+        />
+      )}
     </div>
   );
 };
