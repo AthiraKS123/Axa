@@ -3,7 +3,6 @@ import { addNewCategory } from "../../api/CategoryApi";
 
 const AddCategoryModal = ({ onClose, onSuccess }) => {
   const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -21,7 +20,6 @@ const AddCategoryModal = ({ onClose, onSuccess }) => {
 
       const payload = {
         name: name.trim(),
-        description: description.trim(),
       };
 
       console.log("ADD CATEGORY PAYLOAD:", payload);
@@ -49,14 +47,6 @@ const AddCategoryModal = ({ onClose, onSuccess }) => {
             placeholder="Category Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full border px-4 py-2 rounded-md text-sm"
-          />
-
-          <textarea
-            placeholder="Description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={4}
             className="w-full border px-4 py-2 rounded-md text-sm"
           />
 

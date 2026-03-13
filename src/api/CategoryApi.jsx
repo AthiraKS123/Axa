@@ -1,35 +1,36 @@
 import axiosInstance from "./axiosInstance";
 
 export const fetchAllCategories = async () => {
-  const response = await axiosInstance.get("/admin/categories");
-  return response.data; // this is the array
-};
-
-
-export const addNewCategory = async (payload) => {
-  const response = await axiosInstance.post(
-    "/admin/categories/",
-    {
-      name: payload.name,
-      description: payload.description
-    }
-  );
+  const response = await axiosInstance.get("/admin/categories/");
   return response.data;
 };
 
-// ✅ Fetch single category by ID
+// ✅ CREATE CATEGORY
+export const addNewCategory = async (payload) => {
+  const response = await axiosInstance.post(
+    "/admin/categories/create/",
+    {
+      name: payload.name,
+    }
+  );
+
+  return response.data;
+};
+
+// ✅ Fetch single category
 export const fetchCategoryById = async (categoryId) => {
   const response = await axiosInstance.get(
     `/admin/categories/${categoryId}/`
   );
+
   return response.data;
 };
 
-
-// ✅ Delete category by ID
+// ✅ DELETE CATEGORY (FIXED)
 export const deleteCategory = async (categoryId) => {
   const response = await axiosInstance.delete(
-    `/admin/categories/${categoryId}/`
+    `/admin/categories/${categoryId}/delete/`
   );
+
   return response.data;
 };

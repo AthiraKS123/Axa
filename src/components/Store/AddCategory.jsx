@@ -175,7 +175,7 @@ const handleDelete = async (categoryId) => {
                 <td className="px-6 py-4 text-center">
                <button
   onClick={() => handleView(cat.id)}
-  className="inline-flex items-center px-4 py-1 border border-blue-500 text-blue-500 rounded-full text-xs hover:bg-blue-50 transition"
+  className="inline-flex items-center mr-2 px-4 py-1 border border-blue-500 text-blue-500 rounded-full text-xs hover:bg-blue-50 transition"
 >
   View
 </button>

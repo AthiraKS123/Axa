@@ -8,7 +8,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminLayout from "./components/AdminLayout";
 import CreateNewDriver from "./components/Drivers/CreateNewDriver";
 import DriverDetails from "./components/Drivers/DriverDetails";
-import EditDriver from "./components/Drivers/EditDrivers";
+// import EditDriver from "./components/Drivers/EditDrivers";
 import PendingCustomers from "./components/Customers/PendingRequests";
 import ApprovedCustomers from "./components/Customers/ApprovedCustomers";
 import UpcomingOrders from "./components/Orders/UpcomingOrders";
@@ -40,6 +40,7 @@ function App() {
         <Route path="/drivers/create" element={<CreateNewDriver />} />
         <Route path="/drivers/:id" element={<DriverDetails />} />
         <Route path="/drivers/:id/edit" element={<CreateNewDriver />} />
+        
         <Route path="/customers/pending" element={<PendingCustomers />} />
         <Route path="/customers/approved" element={<ApprovedCustomers />} />
         <Route path="/customers/rejected" element={<RejectedCustomers />} />

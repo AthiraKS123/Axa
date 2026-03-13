@@ -9,7 +9,7 @@ export const fetchAllDrivers = async () => {
 
 // Create a new driver
 export const createDriver = async (formData) => {
-  const response = await axiosInstance.post("/admin/drivers/", formData, {
+  const response = await axiosInstance.post("/admin/drivers/create/", formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
   return response.data;
@@ -22,15 +22,20 @@ export const createDriver = async (formData) => {
 
 
 export const updateDriver = (id, payload) => {
-  return axiosInstance.put(`/admin/drivers/${id}/`, payload, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  return axiosInstance.put(`/admin/drivers/${id}/update/`, payload);
 };
 
 //active inactive
-export const updateDriverStatus = async (id, is_active) => {
-  const response = await axiosInstance.patch(`/admin/drivers/${id}/status/`, {
-    is_active,
-  });
+export const updateDriverStatus = async (id, isActive) => {
+  const response = await axiosInstance.patch(
+    `/admin/drivers/${id}/status/`,
+    { is_active: isActive }
+  );
+  return response.data;
+};
+
+
+export const deleteDriver = async (id) => {
+  const response = await axiosInstance.delete(`/admin/drivers/${id}/delete/`);
   return response.data;
 };

@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
-import { fetchAllDrivers, updateDriverStatus } from "../../api/DriversApi";
-import { useNavigate } from "react-router-dom"; // <-- import
+import {
+  fetchAllDrivers,
+  deleteDriver,
+  updateDriverStatus,
+} from "../../api/DriversApi";
+import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 const AllDrivers = () => {
   const [drivers, setDrivers] = useState([]);
@@ -8,44 +13,71 @@ const AllDrivers = () => {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
-  const [driverStatus, setDriverStatus] = useState({});
 
-  useEffect(() => {
-    const loadDrivers = async () => {
-      try {
-        const data = await fetchAllDrivers();
-        setDrivers(data.results);
+  // const handleDelete = async (driverId) => {
+  //   const result = await Swal.fire({
+  //     title: "Delete Driver?",
+  //     text: "This action cannot be undone.",
+  //     icon: "warning",
+  //     showCancelButton: true,
+  //     confirmButtonColor: "#ef4444",
+  //     cancelButtonColor: "#6b7280",
+  //     confirmButtonText: "Yes, delete",
+  //     cancelButtonText: "Cancel",
+  //   });
 
-        // Initialize status (all active by default)
-        const statusMap = {};
-        data.results.forEach((driver) => {
-          statusMap[driver.id] = true; // true = Active, false = Inactive
-        });
-        setDriverStatus(statusMap);
-      } catch (err) {
-        console.error(err);
-        setError("Failed to load drivers");
-      } finally {
-        setLoading(false);
-      }
-    };
+  //   if (!result.isConfirmed) return;
 
-    loadDrivers();
-  }, []);
+  //   try {
+  //     await deleteDriver(driverId);
 
-  const toggleStatus = async (driverId) => {
+  //     setDrivers((prev) => prev.filter((driver) => driver.id !== driverId));
+
+  //     Swal.fire({
+  //       icon: "success",
+  //       title: "Deleted!",
+  //       text: "Driver deleted successfully",
+  //       timer: 1500,
+  //       showConfirmButton: false,
+  //     });
+  //   } catch (error) {
+  //     console.error(error);
+
+  //     Swal.fire({
+  //       icon: "error",
+  //       title: "Error",
+  //       text: "Failed to delete driver",
+  //     });
+  //   }
+  // };
+
+  const toggleStatus = async (driverId, currentStatus) => {
     try {
-      const newStatus = !driverStatus[driverId]; // toggle
-      // Call API
+      const newStatus = !currentStatus;
+
       await updateDriverStatus(driverId, newStatus);
-      // Update UI
-      setDriverStatus((prev) => ({
-        ...prev,
-        [driverId]: newStatus,
-      }));
+
+      setDrivers((prev) =>
+        prev.map((driver) =>
+          driver.id === driverId ? { ...driver, is_active: newStatus } : driver,
+        ),
+      );
+
+      Swal.fire({
+        icon: "success",
+        title: "Updated",
+        text: `Driver ${newStatus ? "enabled" : "disabled"} successfully`,
+        timer: 1200,
+        showConfirmButton: false,
+      });
     } catch (err) {
-      console.error("Failed to update status:", err);
-      alert("Failed to update driver status");
+      console.error(err);
+
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Failed to update driver status",
+      });
     }
   };
 
@@ -70,7 +102,7 @@ const AllDrivers = () => {
     (driver) =>
       driver.driver_name.toLowerCase().includes(search.toLowerCase()) ||
       driver.driver_id.toLowerCase().includes(search.toLowerCase()) ||
-      driver.area.toLowerCase().includes(search.toLowerCase())
+      driver.area.toLowerCase().includes(search.toLowerCase()),
   );
 
   if (loading) {
@@ -130,6 +162,9 @@ const AllDrivers = () => {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Actions
               </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Status
+              </th>
             </tr>
           </thead>
 
@@ -149,7 +184,8 @@ const AllDrivers = () => {
                   {driver.phone_number}
                 </td>
 
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 flex items-center gap-2">
+                  {" "}
                   <button
                     className="bg-blue-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-blue-700 transition"
                     onClick={() => navigate(`/drivers/${driver.id}`)}
@@ -157,21 +193,38 @@ const AllDrivers = () => {
                     View
                   </button>
                   <button
+                    className={`px-3 py-1 rounded-md text-xs font-medium text-white transition ${
+                      driver.is_active
+                        ? "bg-red-500 hover:bg-red-600"
+                        : "bg-green-500 hover:bg-green-600"
+                    }`}
+                    onClick={() => toggleStatus(driver.id, driver.is_active)}
+                  >
+                    {driver.is_active ? "Disable" : "Enable"}
+                  </button>
+                  {/* <button
                     className="m-1 bg-green-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-green-700 transition"
                     onClick={() => navigate(`/drivers/${driver.id}/edit`)}
                   >
                     Edit
-                  </button>
-                  <button
-                    className={`px-3 py-1 rounded-md text-xs font-medium transition ${
-                      driverStatus[driver.id]
-                        ? "bg-teal-500 hover:bg-teal-700 text-white"
-                        : "bg-gray-300 hover:bg-gray-400 text-gray-800"
-                    }`}
-                    onClick={() => toggleStatus(driver.id)}
+                  </button> */}
+                  {/* <button
+                    className="ml-1 bg-red-500 text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-red-700 transition"
+                    onClick={() => handleDelete(driver.id)}
                   >
-                    {driverStatus[driver.id] ? "Active" : "Inactive"}
-                  </button>
+                    Delete
+                  </button> */}
+                  {/* <td className="px-6 py-4"> */}
+                  <span
+                    className={`px-2 py-1 rounded text-xs font-medium ${
+                      driver.is_active
+                        ? "bg-green-100 text-green-700"
+                        : "bg-red-100 text-red-700"
+                    }`}
+                  >
+                    {driver.is_active ? "Active" : "Inactive"}
+                  </span>
+                  {/* </td> */}
                 </td>
               </tr>
             ))}

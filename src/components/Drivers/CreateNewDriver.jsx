@@ -89,72 +89,65 @@ export default function CreateNewDriver() {
     setDocuments((prev) => ({ ...prev, [key]: null }));
   };
 
-  // const handleSubmit = async (e) => {
-  //     e.preventDefault();
-
-  //     const formData = new FormData();
-
-  //     // Append driver details
-  //     Object.entries(driverDetails).forEach(([key, value]) => {
-  //         formData.append(key, value);
-  //     });
-
-  //     // Append documents only if they exist
-  //     if (documents.profile) formData.append("profile_picture", documents.profile);
-  //     if (documents.license) formData.append("driving_license", documents.license);
-  //     if (documents.adhar) formData.append("aadhar_card", documents.adhar);
-  //     if (documents.rc) formData.append("vehicle_rc", documents.rc);
-
-  //     try {
-  //         setLoading(true);
-  //         await createDriver(formData); // API call
-  //         alert("Driver created successfully!");
-  //         navigate("/drivers"); // Go back to All Drivers
-  //     } catch (err) {
-  //         console.error(err);
-  //         alert("Failed to create driver. Please check your inputs.");
-  //     } finally {
-  //         setLoading(false);
-  //     }
-  // };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const formData = new FormData();
 
+    // Append driver details
     Object.entries(driverDetails).forEach(([key, value]) => {
       formData.append(key, value);
     });
 
-    // Map frontend fields → backend fields
-    formData.append("driver_name", driverDetails.full_name);
-    formData.append("user_email", driverDetails.email);
-    formData.append("phone_number", driverDetails.phone_number);
-    formData.append(
-      "driving_licence_number",
-      driverDetails.driving_licence_number
-    );
-    formData.append("permanent_address", driverDetails.permanent_address);
-    formData.append("area", driverDetails.area);
-    formData.append("vehicle_number", driverDetails.vehicle_number);
-    formData.append("vehicle_model", driverDetails.vehicle_model);
-    formData.append("vehicle_owner", driverDetails.vehicle_owner);
-    formData.append("account_number", driverDetails.account_number);
-    formData.append("bank_name", driverDetails.bank_name);
-    formData.append("branch_name", driverDetails.branch_name);
-    formData.append("ifsc_code", driverDetails.ifsc_code);
+    // Append files
+    if (documents.profile) {
+      formData.append("profile_picture", documents.profile);
+    }
+
+    if (documents.license) {
+      formData.append("driving_license", documents.license);
+    }
+
+    if (documents.adhar) {
+      formData.append("aadhar_card", documents.adhar);
+    }
+
+    if (documents.rc) {
+      formData.append("vehicle_rc", documents.rc);
+    }
 
     try {
       setLoading(true);
 
       if (isEdit) {
-        await updateDriver(id, formData); // 👈 PATCH
+        await updateDriver(id, formData);
         alert("Driver updated successfully!");
       } else {
-        await createDriver(formData); // 👈 POST
+        await createDriver(formData);
         alert("Driver created successfully!");
       }
+      setDriverDetails({
+  full_name: "",
+  email: "",
+  phone_number: "",
+  driving_licence_number: "",
+  permanent_address: "",
+  area: "",
+  vehicle_number: "",
+  vehicle_model: "",
+  vehicle_owner: "",
+  account_number: "",
+  bank_name: "",
+  branch_name: "",
+  ifsc_code: "",
+});
+
+setDocuments({
+  profile: null,
+  license: null,
+  adhar: null,
+  rc: null,
+});
 
       navigate("/drivers");
     } catch (err) {
@@ -281,7 +274,7 @@ export default function CreateNewDriver() {
               <Upload
                 label="Profile Picture"
                 file={documents.profile}
-                existingUrl={existingDocs.profile}
+                existingUrl={existingDocs.rc}
                 onUpload={(file) => handleUpload("profile", file)}
                 onCancel={() => {
                   handleCancel("profile");
@@ -333,7 +326,10 @@ export default function CreateNewDriver() {
               >
                 Back
               </button>
-              <button type="submit" className="w-40 h-11 rounded-full border border-blue-500 text-blue-600 text-sm font-medium">
+              <button
+                type="submit"
+                className="w-40 h-11 rounded-full border border-blue-500 text-blue-600 text-sm font-medium"
+              >
                 {loading ? "Saving..." : isEdit ? "Update" : "Save"}
               </button>
             </div>
@@ -376,10 +372,10 @@ const Upload = ({ label, file, existingUrl, onUpload, onCancel }) => {
   const preview = file
     ? URL.createObjectURL(file)
     : existingUrl
-    ? existingUrl.startsWith("http")
-      ? existingUrl
-      : `${import.meta.env.VITE_API_BASE_URL}${existingUrl}`
-    : null;
+      ? existingUrl.startsWith("http")
+        ? existingUrl
+        : `${import.meta.env.VITE_API_BASE_URL}${existingUrl}`
+      : null;
 
   return (
     <div>
@@ -401,19 +397,46 @@ const Upload = ({ label, file, existingUrl, onUpload, onCancel }) => {
           />
         </>
       ) : (
+        // <div className="flex items-center gap-4">
+        //   <img
+        //     src={preview}
+        //     className="w-16 h-16 rounded-md object-cover border"
+        //   />
+        //   <button
+        //     type="button"
+        //     onClick={onCancel}
+        //     className="text-xs text-red-500 underline"
+        //   >
+        //     Remove
+        //   </button>
+        // </div>
+
         <div className="flex items-center gap-4">
-          <img
-            src={preview}
-            className="w-16 h-16 rounded-md object-cover border"
-          />
-          <button
-            type="button"
-            onClick={onCancel}
-            className="text-xs text-red-500 underline"
-          >
-            Remove
-          </button>
-        </div>
+  {preview && preview.endsWith(".pdf") ? (
+    <a
+      href={preview}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-blue-600 text-sm underline"
+    >
+      View PDF
+    </a>
+  ) : (
+    <img
+      src={preview}
+      alt="preview"
+      className="w-16 h-16 rounded-md object-cover border"
+    />
+  )}
+
+  <button
+    type="button"
+    onClick={onCancel}
+    className="text-xs text-red-500 underline"
+  >
+    Remove
+  </button>
+</div>
       )}
     </div>
   );

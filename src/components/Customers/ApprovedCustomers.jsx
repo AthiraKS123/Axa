@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { fetchApprovedCustomers, fetchCustomerDetails } from "../../api/CustomersApi";
+import {
+  fetchApprovedCustomers,
+  fetchCustomerDetails,
+} from "../../api/CustomersApi";
 import ApprovedCustomerDetailsModal from "./ApprovedCustomerDetailsModal";
 
 export default function ApprovedCustomers() {
@@ -8,8 +11,7 @@ export default function ApprovedCustomers() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
-const [detailsLoading, setDetailsLoading] = useState(false);
-
+  const [detailsLoading, setDetailsLoading] = useState(false);
 
   useEffect(() => {
     loadCustomers();
@@ -89,42 +91,51 @@ const [detailsLoading, setDetailsLoading] = useState(false);
 
             <tbody>
               {customers.map((c, index) => (
-                <tr key={c.id} className="hover:bg-gray-50">
+                <tr key={c.user_id} className="hover:bg-gray-50">
                   <td className="py-3 px-4">
                     {String(index + 1).padStart(2, "0")}
                   </td>
-                  <td className="py-3 px-4 font-medium">#{c.id}</td>
-                  <td className="py-3 px-4">{c.first_name || "—"}</td>
-                  <td className="py-3 px-4">{c.address || "—"}</td>
-                  <td className="py-3 px-4">{c.phone_number}</td>
+
+                  <td className="py-3 px-4 font-medium">#{c.user_id}</td>
+
+                  <td className="py-3 px-4">{c.name || "—"}</td>
+
+                  <td className="py-3 px-4">{c.area || "—"}</td>
+
+                  <td className="py-3 px-4">{c.phone_number || "—"}</td>
+
                   <td className="py-3 px-4">
                     <span
-                      className="px-3 py-1 text-xs font-medium rounded-full
-                      text-green-600 bg-green-100 border border-green-300"
+                      className={`px-3 py-1 text-xs font-medium rounded-full
+          border ${
+            c.status === "approved"
+              ? "text-green-600 bg-green-100 border-green-300"
+              : "text-gray-600 bg-gray-100 border-gray-300"
+          }`}
                     >
-                      Verified
+                      {c.status}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-center">
-                   <button
-  onClick={async () => {
-    try {
-      setDetailsLoading(true);
-      const data = await fetchCustomerDetails(c.id);
-      setSelectedCustomer(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setDetailsLoading(false);
-    }
-  }}
-  className="px-4 py-1.5 text-xs font-medium text-blue-600
-    border border-blue-500 rounded-full
-    hover:bg-blue-50 transition"
->
-  View
-</button>
 
+                  <td className="py-3 px-4 text-center">
+                    <button
+                      onClick={async () => {
+                        try {
+                          setDetailsLoading(true);
+                          const data = await fetchCustomerDetails(c.user_id);
+                          setSelectedCustomer(data);
+                        } catch (err) {
+                          console.error(err);
+                        } finally {
+                          setDetailsLoading(false);
+                        }
+                      }}
+                      className="px-4 py-1.5 text-xs font-medium text-blue-600
+          border border-blue-500 rounded-full
+          hover:bg-blue-50 transition"
+                    >
+                      View
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -155,12 +166,11 @@ const [detailsLoading, setDetailsLoading] = useState(false);
         </div>
       </div>
       {selectedCustomer && (
-  <ApprovedCustomerDetailsModal
-    customer={selectedCustomer}
-    onClose={() => setSelectedCustomer(null)}
-  />
-)}
-
+        <ApprovedCustomerDetailsModal
+          customer={selectedCustomer}
+          onClose={() => setSelectedCustomer(null)}
+        />
+      )}
     </div>
   );
 }
