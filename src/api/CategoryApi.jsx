@@ -26,11 +26,9 @@ export const fetchCategoryById = async (categoryId) => {
   return response.data;
 };
 
-// ✅ DELETE CATEGORY (FIXED)
 export const deleteCategory = async (categoryId) => {
   const response = await axiosInstance.delete(
     `/admin/categories/${categoryId}/delete/`
   );
-
   return response.data;
 };

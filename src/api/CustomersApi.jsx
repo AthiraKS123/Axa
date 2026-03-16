@@ -122,24 +122,49 @@ export const fetchCustomerDetails = async (customer_id) => {
 // Approve or reject customer
 // ----------------------
 export const approveCustomer = async (customer_id, isApproved = true) => {
-  // send as JSON, include false explicitly
-  const response = await axiosInstance.patch(
-    `/admin/customers/${customer_id}/approve/`,
-    { is_approved: isApproved }, 
-    {
-      headers: { "Content-Type": "application/json" }
+  try {
+    const url = `/admin/customers/${customer_id}/approve/`;
+
+    console.log("Approve API called");
+    console.log("Request URL:", url);
+    console.log("Customer ID:", customer_id);
+    console.log("Approval Status:", isApproved);
+
+    const response = await axiosInstance.patch(
+      url,
+      { is_approved: isApproved },
+      { headers: { "Content-Type": "application/json" } }
+    );
+
+    console.log("Success Response:", response.data);
+
+    return response.data;
+
+  } catch (error) {
+    console.error("Approve Customer Error:", error.message);
+    console.error("Full Error:", error);
+
+    if (error.response) {
+      console.error("Backend Response:", error.response.data);
+      console.error("Status:", error.response.status);
+    } else if (error.request) {
+      console.error("No response received from server");
     }
-  );
-  return response.data;
+
+    throw error;
+  }
 };
 
 // ----------------------
 // Reject customer
 // ----------------------
-export const rejectCustomer = async (customer_id) => {
+export const rejectCustomer = async (customer_id, reason) => {
   const response = await axiosInstance.patch(
-    `/admin/customers/${customer_id}/reject/`,
-    {}, // usually empty body for reject
+    `/admin/customers/${customer_id}/approve/`,
+    {
+      is_approved: false,
+      rejection_reason: reason,
+    },
     {
       headers: { "Content-Type": "application/json" },
     }
@@ -155,15 +180,18 @@ export const fetchRejectedCustomers = async (params = {}) => {
       { params }
     );
 
-    // normalize id -> customer_id
-    const normalized = response.data.results.map((c) => ({
+    // API returns array directly
+    const normalized = response.data.map((c) => ({
       ...c,
       customer_id: c.customer_id || c.id,
     }));
 
-    return { ...response.data, results: normalized };
+    return { results: normalized };
   } catch (error) {
-    console.error("Error fetching rejected customers:", error.response || error);
+    console.error(
+      "Error fetching rejected customers:",
+      error.response || error
+    );
     throw error;
   }
 };

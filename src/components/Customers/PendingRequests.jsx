@@ -75,27 +75,25 @@ export default function PendingCustomers() {
             setSelectedCustomer(null);
             loadCustomers(); // this refreshes the list
           }}
-       onReject={async () => {
-  try {
-    await rejectCustomer(selectedCustomer.customer_id);
+          onReject={async () => {
+            try {
+              await rejectCustomer(selectedCustomer.customer_id);
 
-    alert("Customer rejected successfully");
+              alert("Customer rejected successfully");
 
-    // remove rejected customer from list
-    setCustomers((prev) =>
-      prev.filter(
-        (c) => c.customer_id !== selectedCustomer.customer_id
-      )
-    );
+              // remove rejected customer from list
+              setCustomers((prev) =>
+                prev.filter(
+                  (c) => c.customer_id !== selectedCustomer.customer_id,
+                ),
+              );
 
-    setSelectedCustomer(null);
-  } catch (err) {
-    console.error(err);
-    alert("Failed to reject customer");
-  }
-}}
-
-
+              setSelectedCustomer(null);
+            } catch (err) {
+              console.error(err);
+              alert("Failed to reject customer");
+            }
+          }}
           onClose={() => setSelectedCustomer(null)}
         />
       ) : (
@@ -152,16 +150,16 @@ export default function PendingCustomers() {
                       </td>
                       <td className="px-4 py-3 text-center">
                         <button
-                    onClick={async () => {
-  const data = await fetchCustomerDetails(c.customer_id || c.id);
-  const customerData = {
-    ...data,
-    customer_id: data.customer_id || data.id, // ensure customer_id exists
-  };
-  setSelectedCustomer(customerData);
-}}
-
-
+                          onClick={async () => {
+                            const data = await fetchCustomerDetails(
+                              c.customer_id || c.id,
+                            );
+                            const customerData = {
+                              ...data,
+                              customer_id: data.customer_id || data.id, // ensure customer_id exists
+                            };
+                            setSelectedCustomer(customerData);
+                          }}
                           className="px-4 py-1.5 text-xs text-blue-600 border border-blue-500 rounded-lg hover:bg-blue-50"
                         >
                           View

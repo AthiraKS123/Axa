@@ -41,12 +41,14 @@ const handleDelete = async (categoryId) => {
   try {
     await deleteCategory(categoryId);
 
-    // Remove from UI instantly
+    // Update UI immediately
     setCategories((prev) =>
       prev.filter((cat) => cat.id !== categoryId)
     );
+
+    alert("Category deleted successfully");
   } catch (error) {
-    console.error(error);
+    console.error("Delete error:", error);
     alert("Failed to delete category");
   }
 };
@@ -173,12 +175,12 @@ const handleDelete = async (categoryId) => {
                 </td>
 
                 <td className="px-6 py-4 text-center">
-               <button
+               {/* <button
   onClick={() => handleView(cat.id)}
   className="inline-flex items-center mr-2 px-4 py-1 border border-blue-500 text-blue-500 rounded-full text-xs hover:bg-blue-50 transition"
 >
   View
-</button>
+</button> */}
   <button
     onClick={() => handleDelete(cat.id)}
     className="inline-flex items-center px-3 py-1 border border-red-500 text-red-600 rounded-full text-xs hover:bg-red-50 transition"

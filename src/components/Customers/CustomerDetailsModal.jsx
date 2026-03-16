@@ -17,8 +17,8 @@ export default function CustomerDetailsPage({
   };
 
   const handleReject = async () => {
-    try {
-      await rejectCustomer(customer.customer_id);
+  try {
+    await rejectCustomer(customer.customer_id, "not eligible");
       alert("Customer rejected successfully");
       onClose();
     } catch (err) {

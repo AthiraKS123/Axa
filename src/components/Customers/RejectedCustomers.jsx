@@ -65,44 +65,44 @@ const RejectedCustomers = () => {
             </thead>
 
             <tbody>
-              {customers.map((c, index) => (
-                <tr
-                  key={c.customer_id}
-                  className={`transition ${
-                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                  } hover:bg-blue-50`}
-                >
-                  <td className="px-6 py-4 font-medium text-gray-800">
-                    {c.first_name || "-"}
-                  </td>
+  {customers.map((c, index) => (
+    <tr
+      key={c.customer_id}
+      className={`transition ${
+        index % 2 === 0 ? "bg-white" : "bg-gray-50"
+      } hover:bg-blue-50`}
+    >
+      <td className="px-6 py-4 font-medium text-gray-800">
+        {c.customer_name || "-"}
+      </td>
 
-                  <td className="px-6 py-4 text-gray-600">{c.phone_number}</td>
+      <td className="px-6 py-4 text-gray-600">
+        {c.phone_number}
+      </td>
 
-                  <td className="px-6 py-4 text-gray-600">
-                    {c.address || "-"}
-                  </td>
+      <td className="px-6 py-4 text-gray-600">
+        {c.address || "-"}
+      </td>
 
-                  <td className="px-6 py-4">
-                    <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-600">
-                      Rejected
-                    </span>
-                  </td>
+      <td className="px-6 py-4">
+        <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-600">
+          {c.status}
+        </span>
+      </td>
 
-                  <td className="px-6 py-4 text-center">
-  <button
-    onClick={() => handleView(c)}
-    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium 
-               text-blue-600 bg-blue-50 rounded-full 
-               hover:bg-blue-100 hover:text-blue-700 
-               transition"
-  >
-    View
-  </button>
-</td>
-
-                </tr>
-              ))}
-            </tbody>
+      <td className="px-6 py-4 text-center">
+        <button
+          onClick={() => handleView(c)}
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium 
+          text-blue-600 bg-blue-50 rounded-full 
+          hover:bg-blue-100 hover:text-blue-700 transition"
+        >
+          View
+        </button>
+      </td>
+    </tr>
+  ))}
+</tbody>
           </table>
         </div>
       )}
