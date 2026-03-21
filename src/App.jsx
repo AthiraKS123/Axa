@@ -20,6 +20,7 @@ import AllProducts from "./components/Store/AllProducts";
 import RejectedCustomers from "./components/Customers/RejectedCustomers";
 import Profile from "./components/Profile.jsx/Profile";
 import Addons from "./components/Store/Addons";
+import AllWatercans from "./components/Store/AllWatercans";
 
 function App() {
   return (
@@ -56,6 +57,8 @@ function App() {
         <Route path="/products/:productId" element={<ViewProductModal />} />
         <Route path="/add-category" element={<AddCategory />} />
         <Route path="/addons" element={<Addons />} />
+        <Route path="/watercan" element={<AllWatercans />} />
+{/* <Route path="/watercan/create" element={<CreateWatercan />} /> */}
 
         {/* <Route path="/customers/pending" element={<PendingCustomers />} />
         <Route path="/customers/approved" element={<ApprovedCustomers />} /> */}

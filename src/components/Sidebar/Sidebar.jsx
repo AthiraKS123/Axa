@@ -21,12 +21,12 @@ const Sidebar = () => {
      }`;
 
   return (
-    <aside className="w-64 h-screen bg-white  flex flex-col">
+    <aside className="w-64 h-screen bg-white flex flex-col overflow-y-auto">
+      {" "}
       {/* Logo */}
       <div className="px-6 py-5 text-xl font-bold text-blue-600">
         Admin Panel
       </div>
-
       {/* Menu */}
       <nav className=" px-3 space-y-1">
         <NavLink to="/dashboard" className={linkClass}>
@@ -59,9 +59,13 @@ const Sidebar = () => {
             Add Category
           </NavLink>
           <NavLink to="/addons" className={linkClass}>
-    <PackagePlus size={18} />
-    Addons
-  </NavLink>
+            <PackagePlus size={18} />
+            Addons
+          </NavLink>
+          <NavLink to="/watercan" className={linkClass}>
+            <PackagePlus size={18} />
+            Watercans
+          </NavLink>
         </div>
 
         {/* Customers */}
@@ -112,7 +116,6 @@ const Sidebar = () => {
           </NavLink>
         </div>
       </nav>
-
       {/* Bottom */}
       <div className="px-3 pb-4 space-y-1">
         <NavLink to="/notifications" className={linkClass}>

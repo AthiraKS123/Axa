@@ -32,3 +32,16 @@ export const deleteCategory = async (categoryId) => {
   );
   return response.data;
 };
+
+// ✅ UPDATE CATEGORY
+export const updateCategory = async (id, payload) => {
+  const response = await axiosInstance.put(
+    `/admin/categories/${id}/update/`,
+    {
+      name: payload.name,
+      is_active: payload.is_active,
+    }
+  );
+
+  return response.data;
+};
