@@ -1,5 +1,6 @@
 import React from "react";
 import { approveCustomer, rejectCustomer } from "../../api/CustomersApi";
+import Swal from "sweetalert2";
 
 export default function CustomerDetailsPage({
   customer,
@@ -10,22 +11,67 @@ export default function CustomerDetailsPage({
 
   console.log(customer);
   const fullName = `${customer.first_name} ${customer.last_name}`;
-  const handleApprove = async () => {
-    await approveCustomer(customer.customer_id, true);
-    alert("Customer approved successfully");
-    onClose();
-  };
 
-  const handleReject = async () => {
-  try {
-    await rejectCustomer(customer.customer_id, "not eligible");
-      alert("Customer rejected successfully");
+const handleApprove = async () => {
+  const result = await Swal.fire({
+    title: "Approve Customer?",
+    text: "Are you sure you want to approve this customer?",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonColor: "#22c55e",
+    cancelButtonColor: "#d1d5db",
+    confirmButtonText: "Yes, Approve",
+  });
+
+  if (result.isConfirmed) {
+    try {
+      await approveCustomer(customer.customer_id, true);
+
+      Swal.fire({
+        title: "Approved!",
+        text: "Customer approved successfully.",
+        icon: "success",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+
+      onClose();
+    } catch (err) {
+      Swal.fire("Error", "Failed to approve customer", "error");
+    }
+  }
+};
+
+const handleReject = async () => {
+  const result = await Swal.fire({
+    title: "Reject Customer?",
+    text: "Are you sure you want to reject this customer?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#ef4444",
+    cancelButtonColor: "#d1d5db",
+    confirmButtonText: "Yes, Reject",
+  });
+
+  if (result.isConfirmed) {
+    try {
+      await rejectCustomer(customer.customer_id, "not eligible");
+
+      Swal.fire({
+        title: "Rejected!",
+        text: "Customer rejected successfully.",
+        icon: "success",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+
       onClose();
     } catch (err) {
       console.error(err);
-      alert("Failed to reject customer");
+      Swal.fire("Error", "Failed to reject customer", "error");
     }
-  };
+  }
+};
 
   return (
     <div className="p-6 bg-gray-100 min-h-screen">

@@ -10,6 +10,7 @@ import {
   PackagePlus,
   FolderPlus,
 } from "lucide-react";
+import { Map as MapIcon } from "lucide-react";
 
 const Sidebar = () => {
   const linkClass = ({ isActive }) =>
@@ -102,6 +103,22 @@ const Sidebar = () => {
             </NavLink>
           </div>
         </div>
+       {/* Map Section */}
+<div className="mt-4">
+  <p className="px-4 text-xs text-gray-400 uppercase mb-1">Map</p>
+
+  <div className="ml-4 space-y-1">
+    <NavLink to="/map" className={linkClass}>
+      <MapIcon size={18} />
+      Create Zone
+    </NavLink>
+
+    <NavLink to="/zones" className={linkClass}>
+      <MapIcon size={18} />
+      All Zones
+    </NavLink>
+  </div>
+</div>
 
         {/* Reports */}
         <div className="mt-4">

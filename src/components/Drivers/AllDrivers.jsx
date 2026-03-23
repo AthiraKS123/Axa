@@ -1,5 +1,3 @@
-
-
 import { useEffect, useMemo, useState } from "react";
 import { fetchAllDrivers, updateDriverStatus } from "../../api/DriversApi";
 import { useNavigate } from "react-router-dom";
@@ -22,22 +20,21 @@ const AllDrivers = () => {
   const [sorting, setSorting] = useState([]);
   const [selectedDriver, setSelectedDriver] = useState(null);
   const [page, setPage] = useState(1);
-const [totalCount, setTotalCount] = useState(0);
-const [nextPage, setNextPage] = useState(null);
-const [prevPage, setPrevPage] = useState(null);
-const [debouncedSearch, setDebouncedSearch] = useState(search);
-const [isFetching, setIsFetching] = useState(false);
-
+  const [totalCount, setTotalCount] = useState(0);
+  const [nextPage, setNextPage] = useState(null);
+  const [prevPage, setPrevPage] = useState(null);
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const [isFetching, setIsFetching] = useState(false);
 
   const navigate = useNavigate();
 
   useEffect(() => {
-  const timer = setTimeout(() => {
-    setDebouncedSearch(search);
-  }, 500);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500);
 
-  return () => clearTimeout(timer);
-}, [search]);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   // ✅ Toggle Status
   const toggleStatus = async (driverId, currentStatus) => {
@@ -68,61 +65,32 @@ const [isFetching, setIsFetching] = useState(false);
     }
   };
 
+  useEffect(() => {
+    const loadDrivers = async () => {
+      try {
+        if (page === 1 && !debouncedSearch) {
+          setLoading(true); // first load only
+        } else {
+          setIsFetching(true); // smooth loading for search/pagination
+        }
 
+        const data = await fetchAllDrivers(page, debouncedSearch);
 
-//   useEffect(() => {
-//   const loadDrivers = async () => {
-//     try {
-//       setLoading(true);
-
-//       const data = await fetchAllDrivers(page);
-
-//       setDrivers(data.results || []);
-//       setTotalCount(data.count || 0);
-//       setNextPage(data.next);
-//       setPrevPage(data.previous);
-
-//     } catch (err) {
-//       setError("Failed to load drivers");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   loadDrivers();
-// }, [page]);
-
-  // ✅ Search Filter
-  
-  
-useEffect(() => {
-  const loadDrivers = async () => {
-    try {
-      if (page === 1 && !debouncedSearch) {
-        setLoading(true); // first load only
-      } else {
-        setIsFetching(true); // smooth loading for search/pagination
+        setDrivers(data.results || []);
+        setTotalCount(data.count || 0);
+        setNextPage(data.next);
+        setPrevPage(data.previous);
+      } catch (err) {
+        setError("Failed to load drivers");
+      } finally {
+        setLoading(false);
+        setIsFetching(false);
       }
+    };
 
-      const data = await fetchAllDrivers(page, debouncedSearch);
+    loadDrivers();
+  }, [page, debouncedSearch]);
 
-      setDrivers(data.results || []);
-      setTotalCount(data.count || 0);
-      setNextPage(data.next);
-      setPrevPage(data.previous);
-
-    } catch (err) {
-      setError("Failed to load drivers");
-    } finally {
-      setLoading(false);
-      setIsFetching(false);
-    }
-  };
-
-  loadDrivers();
-}, [page, debouncedSearch]);
-  
-  
   // const filteredDrivers = useMemo(() => {
   //   return drivers.filter(
   //     (driver) =>
@@ -202,29 +170,34 @@ useEffect(() => {
     [],
   );
 
-const table = useReactTable({
-  data: drivers, // ✅ NOT filteredDrivers
-  columns,
-  state: { sorting },
-  onSortingChange: setSorting,
-  getCoreRowModel: getCoreRowModel(),
-  getSortedRowModel: getSortedRowModel(),
-});
-
-  // ✅ Loading / Error
-  // if (loading) {
-  //   return (
-  //     <div className="text-gray-500 text-center mt-10">Loading drivers...</div>
-  //   );
-  // }
+  const table = useReactTable({
+    data: drivers, // ✅ NOT filteredDrivers
+    columns,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  });
 
 
 
-  
   if (error) {
     return <div className="text-red-500 text-center mt-10">{error}</div>;
   }
 
+
+  if (loading) {
+  return (
+    <div className="flex items-center justify-center h-[70vh]">
+      <div className="flex items-center gap-3 bg-white px-6 py-4 rounded-xl shadow">
+        <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+        <span className="text-sm font-medium text-gray-600">
+          Loading drivers...
+        </span>
+      </div>
+    </div>
+  );
+}
   return (
     <div className="p-6">
       {/* Header */}
@@ -232,16 +205,16 @@ const table = useReactTable({
         <h1 className="text-2xl font-bold text-gray-800">All Drivers</h1>
 
         <div className="flex gap-2 flex-col sm:flex-row">
-         <input
-  type="text"
-  placeholder="Search drivers..."
-  value={search}
-  onChange={(e) => {
-    setSearch(e.target.value);
-    setPage(1); // ✅ important
-  }}
-  className="px-4 py-2 border rounded-md text-sm focus:ring-2 focus:ring-blue-500"
-/>
+          <input
+            type="text"
+            placeholder="Search drivers..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1); // ✅ important
+            }}
+            className="px-4 py-2 border rounded-md text-sm focus:ring-2 focus:ring-blue-500"
+          />
 
           <button
             className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700"
@@ -253,8 +226,16 @@ const table = useReactTable({
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-3xl shadow-sm p-4">
-        <table className="min-w-full border-separate border-spacing-y-2">
+<div className="bg-white rounded-3xl shadow-sm p-4 relative">   
+  {isFetching && (
+  <div className="absolute inset-0 bg-white/60 flex items-center justify-center z-10 rounded-3xl">
+    <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow">
+      <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+      <span className="text-xs text-gray-600">Updating...</span>
+    </div>
+  </div>
+)}
+       <table className="min-w-full border-separate border-spacing-y-2">
           {/* HEADER */}
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -310,34 +291,34 @@ const table = useReactTable({
         </table>
 
         {/* PAGINATION */}
-       <div className="flex justify-between items-center mt-6 px-2">
-  <button
-    onClick={() => setPage((prev) => prev - 1)}
-    disabled={!prevPage}
-    className="px-4 py-1.5 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 disabled:opacity-40"
-  >
-    ← Prev
-  </button>
+        <div className="flex justify-between items-center mt-6 px-2">
+          <button
+            onClick={() => setPage((prev) => prev - 1)}
+            disabled={!prevPage}
+            className="px-4 py-1.5 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 disabled:opacity-40"
+          >
+            ← Prev
+          </button>
 
-  <span className="text-sm text-gray-500">
-    Page {page} of {Math.ceil(totalCount / 10)}
-  </span>
+          <span className="text-sm text-gray-500">
+            Page {page} of {Math.ceil(totalCount / 10)}
+          </span>
 
-  <button
-    onClick={() => setPage((prev) => prev + 1)}
-    disabled={!nextPage}
-    className="px-4 py-1.5 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 disabled:opacity-40"
-  >
-    Next →
-  </button>
-</div>
+          <button
+            onClick={() => setPage((prev) => prev + 1)}
+            disabled={!nextPage}
+            className="px-4 py-1.5 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 disabled:opacity-40"
+          >
+            Next →
+          </button>
+        </div>
       </div>
       {selectedDriver && (
-  <DriverDetailsModal
-    driverId={selectedDriver}
-    onClose={() => setSelectedDriver(null)}
-  />
-)}
+        <DriverDetailsModal
+          driverId={selectedDriver}
+          onClose={() => setSelectedDriver(null)}
+        />
+      )}
     </div>
   );
 };

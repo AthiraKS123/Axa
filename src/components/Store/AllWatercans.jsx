@@ -1,52 +1,113 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { fetchAllWatercans } from "../../api/WatercanApi";
 import WatercanDetailsModal from "./WatercanDetailsModal";
 import CreateWatercan from "./CreateWatercan ";
 
-const AllWatercans = () => {
-  const [watercans, setWatercans] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [selectedId, setSelectedId] = useState(null);
+import {
+  useReactTable,
+  getCoreRowModel,
+  getSortedRowModel,
+  flexRender,
+} from "@tanstack/react-table";
 
+const AllWatercans = () => {
+  const [data, setData] = useState([]);
+  const [search, setSearch] = useState("");
+  const [sorting, setSorting] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const [selectedId, setSelectedId] = useState(null);
   const [editData, setEditData] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
+
   useEffect(() => {
-    getWatercans();
+    loadData();
   }, []);
 
-  useEffect(() => {
-    handleSearch(search);
-  }, [search, watercans]);
-
-  const getWatercans = async () => {
+  const loadData = async () => {
     try {
-      const data = await fetchAllWatercans();
-      const finalData = data.results || data;
-
-      setWatercans(finalData);
-      setFilteredData(finalData);
-    } catch (error) {
-      console.error("Error fetching watercans:", error);
+      const res = await fetchAllWatercans();
+      setData(res.results || res);
+    } catch (err) {
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
-  // ✅ SEARCH FILTER
-  const handleSearch = (value) => {
-    setSearch(value);
-
-    const filtered = watercans.filter((item) =>
-      (item.name || "").toLowerCase().includes(value.toLowerCase()),
+  // ✅ Search filter
+  const filteredData = useMemo(() => {
+    return data.filter((item) =>
+      (item.name || "").toLowerCase().includes(search.toLowerCase()),
     );
+  }, [data, search]);
 
-    setFilteredData(filtered);
-  };
+  // ✅ Columns
+  const columns = useMemo(
+    () => [
+      {
+        header: "#",
+        cell: ({ row }) => row.index + 1,
+      },
+      {
+        header: "Name",
+        accessorKey: "name",
+      },
+      {
+        header: "Litres",
+        cell: ({ row }) => `${row.original.litres} L`,
+      },
+      {
+        header: "Price",
+        cell: ({ row }) => `₹ ${row.original.price}`,
+      },
+      {
+        header: "Actions",
+        cell: ({ row }) => {
+          const item = row.original;
+
+          return (
+            <div className="flex items-center justify-center gap-2 w-full">
+              <button
+                onClick={() => setSelectedId(item.id)}
+                className="px-3 py-1 text-xs bg-green-50 text-green-600 rounded-md hover:bg-green-100"
+              >
+                View
+              </button>
+
+              <button
+                onClick={() => setEditData(item)}
+                className="px-3 py-1 text-xs bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100"
+              >
+                Edit
+              </button>
+
+              <button className="px-3 py-1 text-xs bg-red-50 text-red-600 rounded-md hover:bg-red-100">
+                Delete
+              </button>
+            </div>
+          );
+        },
+      },
+    ],
+    [],
+  );
+
+  const table = useReactTable({
+    data: filteredData,
+    columns,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  });
 
   if (loading) {
-    return <p className="p-6">Loading watercans...</p>;
+    return (
+      <div className="flex justify-center mt-20 text-gray-500">
+        Loading watercans...
+      </div>
+    );
   }
 
   return (
@@ -55,19 +116,17 @@ const AllWatercans = () => {
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-semibold text-gray-800">Watercans</h2>
 
-        {/* Right Side */}
-        <div className="flex items-center gap-3">
+        <div className="flex gap-3">
           <input
-            type="text"
-            placeholder="Search watercans..."
+            placeholder="Search..."
             value={search}
-            onChange={(e) => handleSearch(e.target.value)}
-            className="border border-gray-200 px-4 py-2 rounded-xl text-sm w-64 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            onChange={(e) => setSearch(e.target.value)}
+            className="px-4 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500"
           />
 
           <button
             onClick={() => setShowCreate(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-blue-700 transition"
+            className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-blue-700"
           >
             + Add Watercan
           </button>
@@ -76,105 +135,83 @@ const AllWatercans = () => {
 
       {/* Table */}
       <div className="bg-white rounded-2xl shadow-sm p-4">
-        <table className="w-full text-sm">
-          {/* Header */}
+        {/* <table className="w-full border-separate border-spacing-y-2"> */}
+        <table className="w-full">
           <thead>
-            <tr className="text-gray-500 text-xs uppercase">
-              <th className="p-3 text-left">#</th>
-              <th className="p-3 text-left">Name</th>
-              <th className="p-3 text-left">Litres</th>
-              <th className="p-3 text-left">Price</th>
-              {/* <th className="p-3 text-left">Description</th> */}
-              {/* <th className="p-3 text-left">Image</th> */}
-              <th className="p-3 text-center">Actions</th>
-            </tr>
+            {table.getHeaderGroups().map((hg) => (
+              <tr key={hg.id}>
+                {hg.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    onClick={header.column.getToggleSortingHandler()}
+                    className={`px-6 py-3 text-xs text-gray-400 uppercase cursor-pointer
+    ${header.column.columnDef.header === "Actions" ? "text-center" : "text-left"}
+  `}
+                  >
+                    {flexRender(
+                      header.column.columnDef.header,
+                      header.getContext(),
+                    )}
+                  </th>
+                ))}
+              </tr>
+            ))}
           </thead>
 
-          {/* Body */}
-          <tbody className="space-y-3">
-            {filteredData.length > 0 ? (
-              filteredData.map((item, index) => (
-                <tr
-                  key={item.id}
-                  className="bg-gray-50 rounded-xl shadow-sm hover:shadow-md transition"
-                >
-                  <td className="p-3">{index + 1}</td>
-
-                  <td className="p-3 font-medium text-gray-800">{item.name}</td>
-
-                  <td className="p-3 text-gray-600">{item.litres} L</td>
-
-                  <td className="p-3 font-medium text-gray-800">
-                    ₹ {item.price}
+          <tbody>
+            {table.getRowModel().rows.map((row) => (
+              <tr
+                key={row.id}
+                className="bg-gray-50 hover:bg-gray-100 transition rounded-xl"
+              >
+                {row.getVisibleCells().map((cell, i) => (
+                  <td
+                    key={cell.id}
+                    className={`px-6 py-4 text-sm
+    ${i === 0 ? "rounded-l-xl" : ""}
+    ${i === row.getVisibleCells().length - 1 ? "rounded-r-xl" : ""}
+    ${cell.column.columnDef.header === "Actions" ? "text-center" : ""}
+  `}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
+                ))}
+              </tr>
+            ))}
 
-                  {/* <td className="p-3 text-gray-500">
-                    {item.description || "—"}
-                  </td> */}
-
-                  {/* <td className="p-3">
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-10 h-10 rounded-lg object-cover"
-                      />
-                    ) : (
-                      <span className="text-gray-400 text-xs">No Image</span>
-                    )}
-                  </td> */}
-
-                  {/* Actions */}
-                  <td className="p-3">
-                    <div className="flex justify-center gap-2">
-                      <button
-                        onClick={() => setSelectedId(item.id)}
-                        className="px-3 py-1 text-xs font-medium bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition"
-                      >
-                        View
-                      </button>
-                      <button
-                        onClick={() => setEditData(item)}
-                        className="px-3 py-1 text-xs font-medium bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100"
-                      >
-                        Edit
-                      </button>
-                      <button className="px-3 py-1 text-xs font-medium bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition">
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            ) : (
+            {table.getRowModel().rows.length === 0 && (
               <tr>
-                <td colSpan="7" className="text-center py-6 text-gray-400">
+                <td colSpan={5} className="text-center py-6 text-gray-400">
                   No watercans found
                 </td>
               </tr>
             )}
           </tbody>
-          {selectedId && (
-            <WatercanDetailsModal
-              id={selectedId}
-              onClose={() => setSelectedId(null)}
-            />
-          )}
-          {editData && (
-            <CreateWatercan
-              editData={editData}
-              onClose={() => setEditData(null)}
-              onSuccess={getWatercans}
-            />
-          )}
-          {showCreate && (
-            <CreateWatercan
-              onClose={() => setShowCreate(false)}
-              onSuccess={getWatercans}
-            />
-          )}
         </table>
       </div>
+
+      {/* Modals */}
+      {selectedId && (
+        <WatercanDetailsModal
+          id={selectedId}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
+
+      {editData && (
+        <CreateWatercan
+          editData={editData}
+          onClose={() => setEditData(null)}
+          onSuccess={loadData}
+        />
+      )}
+
+      {showCreate && (
+        <CreateWatercan
+          onClose={() => setShowCreate(false)}
+          onSuccess={loadData}
+        />
+      )}
     </div>
   );
 };

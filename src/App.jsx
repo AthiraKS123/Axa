@@ -21,6 +21,8 @@ import RejectedCustomers from "./components/Customers/RejectedCustomers";
 import Profile from "./components/Profile.jsx/Profile";
 import Addons from "./components/Store/Addons";
 import AllWatercans from "./components/Store/AllWatercans";
+import Map from "./components/Map/Map";
+import AllZones from "./components/Map/AllZones";
 
 function App() {
   return (
@@ -41,6 +43,8 @@ function App() {
         <Route path="/drivers/create" element={<CreateNewDriver />} />
         <Route path="/drivers/:id" element={<DriverDetails />} />
         <Route path="/drivers/:id/edit" element={<CreateNewDriver />} />
+        <Route path="/map" element={<Map />} />
+        <Route path="/zones" element={<AllZones />} />
         
         <Route path="/customers/pending" element={<PendingCustomers />} />
         <Route path="/customers/approved" element={<ApprovedCustomers />} />
