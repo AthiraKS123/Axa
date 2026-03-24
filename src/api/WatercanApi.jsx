@@ -41,3 +41,11 @@ export const createWatercan = async (payload) => {
 
   return response.data;
 };
+
+// ✅ DELETE WATERCAN
+export const deleteWatercan = async (id) => {
+  const response = await axiosInstance.delete(
+    `/admin/watercans/${id}/delete/`
+  );
+  return response.data;
+};

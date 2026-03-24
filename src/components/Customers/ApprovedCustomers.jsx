@@ -12,27 +12,36 @@ export default function ApprovedCustomers() {
   const [search, setSearch] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
+  const [page, setPage] = useState(1);
+const [next, setNext] = useState(null);
+const [previous, setPrevious] = useState(null);
+const [count, setCount] = useState(0);
 
-  useEffect(() => {
-    loadCustomers();
-  }, [search]);
+useEffect(() => {
+  loadCustomers(page);
+}, [page, search]);
 
-  const loadCustomers = async () => {
-    try {
-      setLoading(true);
-      const data = await fetchApprovedCustomers({
-        page: 1,
-        limit: 10,
-        search: search,
-      });
-      setCustomers(data.results || []);
-    } catch (err) {
-      console.error(err);
-      setError("Failed to load approved customers");
-    } finally {
-      setLoading(false);
-    }
-  };
+ const loadCustomers = async (pageNumber = 1) => {
+  try {
+    setLoading(true);
+
+    const data = await fetchApprovedCustomers({
+      page: pageNumber,
+      limit: 10,
+      search: search,
+    });
+
+    setCustomers(data.results || []);
+    setNext(data.next);
+    setPrevious(data.previous);
+    setCount(data.count || 0);
+  } catch (err) {
+    console.error(err);
+    setError("Failed to load approved customers");
+  } finally {
+    setLoading(false);
+  }
+};
 
   if (loading) {
     return (
@@ -152,18 +161,35 @@ export default function ApprovedCustomers() {
         </div>
 
         {/* Pagination (UI only for now) */}
-        <div className="flex justify-center items-center gap-4 mt-6 text-sm text-gray-500">
-          <button className="hover:text-blue-600">&lt; Previous</button>
+       <div className="flex justify-between items-center mt-6 text-sm text-gray-500">
+  <button
+    disabled={!previous}
+    onClick={() => setPage((prev) => prev - 1)}
+    className={`px-4 py-2 rounded-lg ${
+      previous
+        ? "bg-gray-200 hover:bg-gray-300"
+        : "bg-gray-100 text-gray-400 cursor-not-allowed"
+    }`}
+  >
+    Previous
+  </button>
 
-          <span
-            className="w-7 h-7 flex items-center justify-center rounded-md
-            bg-blue-600 text-white"
-          >
-            1
-          </span>
+  <span>
+    Page {page} | Total: {count}
+  </span>
 
-          <button className="hover:text-blue-600">Next &gt;</button>
-        </div>
+  <button
+    disabled={!next}
+    onClick={() => setPage((prev) => prev + 1)}
+    className={`px-4 py-2 rounded-lg ${
+      next
+        ? "bg-gray-200 hover:bg-gray-300"
+        : "bg-gray-100 text-gray-400 cursor-not-allowed"
+    }`}
+  >
+    Next
+  </button>
+</div>
       </div>
       {selectedCustomer && (
         <ApprovedCustomerDetailsModal
