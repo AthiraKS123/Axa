@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { loginAdmin } from "../api/LoginApi";
 import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
@@ -31,13 +32,43 @@ export default function AdminLogin() {
   // Validate form
   const validate = () => {
     const newErrors = {};
-    if (!formData.username.trim()) newErrors.username = "Username is required";
-    if (!formData.password.trim()) newErrors.password = "Password is required";
+
+    if (!formData.username.trim()) {
+      newErrors.username = "Username is required";
+    }
+
+    if (!formData.password.trim()) {
+      newErrors.password = "Password is required";
+    } else if (formData.password.length < 4) {
+      newErrors.password = "Password must be at least 4 characters";
+    }
+
     return newErrors;
   };
 
+  // const handleSubmit = async () => {
+  //   try {
+  //     setLoading(true);
+
+  //     const res = await loginAdmin(formData); // API handles storage
+
+  //     if (!res?.access) {
+  //       alert("Login failed");
+  //       return;
+  //     }
+
+  //     navigate("/dashboard");
+  //   } catch (error) {
+  //     console.error(error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleSubmit = async () => {
     const validationErrors = validate();
+
+    // ❌ If errors exist → stop API call
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
@@ -47,28 +78,16 @@ export default function AdminLogin() {
       setLoading(true);
 
       const res = await loginAdmin(formData);
-      console.log("LOGIN RESPONSE:", res);
 
-      // ✅ ACCESS TOKEN (required)
-      if (res?.access) {
-        localStorage.setItem("Token", res.access);
-      } else {
-        alert("Login failed: no access token");
+      if (!res?.access) {
+        setErrors({ password: "Invalid username or password" });
         return;
-      }
-
-      // Optional
-      if (res?.refresh) {
-        localStorage.setItem("refreshToken", res.refresh);
-      }
-
-      if (res?.user) {
-        localStorage.setItem("adminUser", JSON.stringify(res.user));
       }
 
       navigate("/dashboard");
     } catch (error) {
       console.error(error);
+
       if (error?.response?.status === 401) {
         setErrors({ password: "Invalid username or password" });
       } else {
@@ -78,37 +97,32 @@ export default function AdminLogin() {
       setLoading(false);
     }
   };
-
-
-
-
   return (
-    <div className="h-screen bg-white overflow-hidden">
-      <header className="h-20 bg-white flex items-center justify-end px-8 border-b border-gray-100">
-        <button className="rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-4 focus:ring-blue-300">
-          Contact Support
-        </button>
-      </header>
+    <div className="h-screen bg-gradient-to-br from-violet-50 via-white to-blue-50 overflow-hidden ">
+      {/* <header className="h-20 bg-white/70 backdrop-blur-md flex items-center justify-end px-8 border-b border-gray-100"></header> */}
 
-      <div className="grid h-[calc(100vh-5rem)] lg:grid-cols-[3fr_2fr] xl:grid-cols-[4fr_2fr]">
-        <div className="flex items-center justify-center bg-violet-50 px-6">
+      {/* <div className="grid h-[calc(100vh-5rem)] lg:grid-cols-[3fr_2fr] xl:grid-cols-[4fr_2fr]"> */}
+      <div className="grid h-screen lg:grid-cols-[3fr_2fr] xl:grid-cols-[4fr_2fr]">
+        {/* LEFT */}
+        {/* <div className="flex items-center justify-center px-6"> */}
+        <div className="flex items-center justify-center px-6 py-10">
           <div className="w-full max-w-lg">
-            <h1 className="text-[28px] font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
               Admin Login
             </h1>
-            <p className="text-[15px] leading-6 text-gray-600 mb-8 max-w-sm">
-              Clarity gives you the blocks and components you need to create a
-              truly professional website.
+            <p className="text-gray-500 mb-8 text-sm">
+              Please login to access your dashboard
             </p>
 
-            <div className="bg-white rounded-3xl shadow-[0_24px_50px_-18px_rgba(0,0,0,0.15)] p-8 sm:p-10">
-              <h2 className="text-base font-semibold text-gray-900 mb-6">
+            {/* FORM CARD */}
+            <div className="bg-white/80 backdrop-blur-lg border border-gray-100 rounded-2xl shadow-xl p-8 sm:p-10 transition">
+              <h2 className="text-lg font-semibold text-gray-900 mb-6">
                 Login to your dashboard
               </h2>
 
               {/* Username */}
-              <div className="mb-5">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Username
                 </label>
                 <input
@@ -116,8 +130,8 @@ export default function AdminLogin() {
                   value={formData.username}
                   onChange={handleChange}
                   type="text"
-                  placeholder="@username"
-                  className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  placeholder="Enter your username"
+                  className="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-sm shadow-sm transition focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
                 />
                 {errors.username && (
                   <p className="text-xs text-red-500 mt-1">{errors.username}</p>
@@ -126,43 +140,60 @@ export default function AdminLogin() {
 
               {/* Password */}
               <div className="mb-8">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Password
                 </label>
+
                 <div className="relative">
                   <input
                     name="password"
                     value={formData.password}
                     onChange={handleChange}
                     type={showPassword ? "text" : "password"}
-                    placeholder="************"
-                    className="w-full rounded-md border border-gray-300 px-4 py-3 pr-12 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    placeholder="Enter your password"
+                    autoComplete="new-password"
+                    className="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 pr-12 text-sm shadow-sm transition focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
                   />
+
+                  {/* Eye Icon */}
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-gray-400 hover:text-gray-600 transition"
                   >
-                    {showPassword ? "🙈" : "👁"}
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
+
                 {errors.password && (
                   <p className="text-xs text-red-500 mt-1">{errors.password}</p>
                 )}
               </div>
 
-              {/* Login button */}
+              {/* Button */}
               <button
                 onClick={handleSubmit}
-                disabled={loading}
-                className="w-full rounded-md bg-blue-600 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-blue-700 active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-blue-300"
+                disabled={loading || !formData.username || !formData.password}
+                className="w-full rounded-lg bg-gradient-to-r from-blue-600 to-violet-600 py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-blue-200"
               >
                 {loading ? "Logging in..." : "Login As Admin"}
               </button>
+              <div className="mt-6 text-center">
+                <p className="text-sm text-gray-600">
+                  Not registered?{" "}
+                  <button
+                    onClick={() => navigate("/register")}
+                    className="text-blue-600 font-medium hover:underline"
+                  >
+                    Create an account
+                  </button>
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
+        {/* RIGHT IMAGE */}
         <div className="hidden lg:block h-full overflow-hidden">
           <img
             src="/Login-reg.png"

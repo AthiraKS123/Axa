@@ -1,158 +1,344 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
+import { updateDriver, deleteDriver } from "../../api/DriversApi";
+import Swal from "sweetalert2";
 
-const DriverDetails = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
+const DriverDetailsModal = ({ driverId, onClose }) => {
   const [driver, setDriver] = useState(null);
+  const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [isEdit, setIsEdit] = useState(false);
+  const [previewFile, setPreviewFile] = useState(null);
 
   useEffect(() => {
     const fetchDriver = async () => {
       try {
-        const response = await axiosInstance.get(`/admin/drivers/${id}/`);
-        setDriver(response.data);
+        const res = await axiosInstance.get(`/admin/drivers/${driverId}/`);
+        setDriver(res.data);
+        setFormData(res.data);
       } catch (err) {
         console.error(err);
-        setError("Failed to load driver details");
       } finally {
         setLoading(false);
       }
     };
-
     fetchDriver();
-  }, [id]);
+  }, [driverId]);
 
-  if (loading)
-    return <div className="text-center mt-10 text-gray-500">Loading driver...</div>;
+  // TEXT INPUT
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
-  if (error)
-    return <div className="text-center mt-10 text-red-500">{error}</div>;
+  // FILE INPUT
+  const handleFileChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.files[0],
+    });
+  };
 
-  if (!driver) return null;
+  // ✅ DOWNLOAD (FIXED)
+  const handleDownload = async (url) => {
+    try {
+      const response = await axiosInstance.get(url, {
+        responseType: "blob",
+      });
+
+      const blob = new Blob([response.data]);
+      const downloadUrl = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = url.split("/").pop() || "file";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error("Download failed", error);
+      Swal.fire("Error", "Download failed", "error");
+    }
+  };
+
+  // UPDATE
+const handleUpdate = async () => {
+  try {
+    const data = new FormData();
+
+    // ✅ MAP CORRECTLY TO BACKEND KEYS
+    data.append("full_name", formData.driver_name || "");
+    data.append("email", formData.user_email || "");
+    data.append("phone_number", formData.phone_number || "");
+    data.append("driving_licence_number", formData.driving_licence_number || "");
+    data.append("permanent_address", formData.permanent_address || "");
+    data.append("area", formData.area || "");
+
+    data.append("vehicle_number", formData.vehicle_number || "");
+    data.append("vehicle_model", formData.vehicle_model || "");
+    data.append("vehicle_owner", formData.vehicle_owner || "");
+
+    data.append("account_number", formData.account_number || "");
+    data.append("bank_name", formData.bank_name || "");
+    data.append("branch_name", formData.branch_name || ""); // ⚠️ IMPORTANT
+    data.append("ifsc_code", formData.ifsc_code || "");
+
+    // ✅ FILES (ONLY IF FILE OBJECT)
+    if (formData.profile_picture instanceof File) {
+      data.append("profile_picture", formData.profile_picture);
+    }
+    if (formData.driving_license instanceof File) {
+      data.append("driving_license", formData.driving_license);
+    }
+    if (formData.aadhar_card instanceof File) {
+      data.append("aadhar_card", formData.aadhar_card);
+    }
+    if (formData.vehicle_rc instanceof File) {
+      data.append("vehicle_rc", formData.vehicle_rc);
+    }
+
+    await updateDriver(driverId, data);
+
+    setIsEdit(false);
+
+    Swal.fire({
+      icon: "success",
+      title: "Updated successfully",
+      timer: 1200,
+      showConfirmButton: false,
+    });
+  } catch (err) {
+    console.error(err.response?.data); // 🔥 IMPORTANT DEBUG
+    Swal.fire("Error", "Update failed", "error");
+  }
+};
+  // DELETE
+  const handleDelete = async () => {
+    const result = await Swal.fire({
+      title: "Delete Driver?",
+      text: "This action cannot be undone",
+      icon: "warning",
+      showCancelButton: true,
+    });
+
+    if (!result.isConfirmed) return;
+
+    await deleteDriver(driverId);
+    onClose();
+  };
+
+  if (loading || !driver) return null;
 
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      
+      {/* MAIN MODAL */}
+      <div className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl shadow-lg">
 
-      {/* Header Card */}
-      <div className="bg-white rounded-2xl shadow-md p-6 flex items-center gap-6">
-        <img
-          src={driver.profile_picture}
-          alt={driver.driver_name}
-          className="w-28 h-28 rounded-full object-cover border"
-        />
+        {/* HEADER */}
+        <div className="flex justify-between items-center px-6 py-4 border-b">
+          <div>
+            <h1 className="text-lg font-semibold text-gray-800">
+              {driver.driver_name}
+            </h1>
+            <p className="text-xs text-gray-400">
+              Driver ID: #{driver.driver_id}
+            </p>
+          </div>
 
-        <div className="flex-1">
-          <h1 className="text-2xl font-semibold text-gray-800">
-            {driver.driver_name}
-          </h1>
-          <p className="text-sm text-gray-500">{driver.user_email}</p>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-700 text-lg">
+            ✕
+          </button>
+        </div>
 
-          <span
-            className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold
-              ${
-                driver.status === "PENDING"
-                  ? "bg-yellow-100 text-yellow-700"
-                  : "bg-green-100 text-green-700"
-              }`}
-          >
-            {driver.status}
-          </span>
+        {/* BODY */}
+        <div className="p-6 space-y-6">
+
+          <Section title="Personal Information">
+            <Grid>
+              <Field label="Name" name="driver_name" value={formData.driver_name} editable={isEdit} onChange={handleChange} />
+              <Field label="Phone" name="phone_number" value={formData.phone_number} editable={isEdit} onChange={handleChange} />
+              <Field label="Area" name="area" value={formData.area} editable={isEdit} onChange={handleChange} />
+              <Field label="Address" name="permanent_address" value={formData.permanent_address} editable={isEdit} onChange={handleChange} />
+            </Grid>
+          </Section>
+
+          <Section title="Vehicle Details">
+            <Grid>
+              <Field label="Vehicle Number" name="vehicle_number" value={formData.vehicle_number} editable={isEdit} onChange={handleChange} />
+              <Field label="Model" name="vehicle_model" value={formData.vehicle_model} editable={isEdit} onChange={handleChange} />
+              <Field label="Owner" name="vehicle_owner" value={formData.vehicle_owner} editable={isEdit} onChange={handleChange} />
+            </Grid>
+          </Section>
+
+          <Section title="Bank Details">
+            <Grid>
+              <Field label="Account Number" name="account_number" value={formData.account_number} editable={isEdit} onChange={handleChange} />
+              <Field label="Bank Name" name="bank_name" value={formData.bank_name} editable={isEdit} onChange={handleChange} />
+              <Field label="IFSC Code" name="ifsc_code" value={formData.ifsc_code} editable={isEdit} onChange={handleChange} />
+            </Grid>
+          </Section>
+
+          {/* DOCUMENTS */}
+          <Section title="Documents">
+            <Grid>
+              <FileField label="Profile Picture" name="profile_picture" value={formData.profile_picture} onChange={handleFileChange} isEdit={isEdit} onView={setPreviewFile} onDownload={handleDownload} />
+              <FileField label="Driving License" name="driving_license" value={formData.driving_license} onChange={handleFileChange} isEdit={isEdit} onView={setPreviewFile} onDownload={handleDownload} />
+              <FileField label="Aadhar Card" name="aadhar_card" value={formData.aadhar_card} onChange={handleFileChange} isEdit={isEdit} onView={setPreviewFile} onDownload={handleDownload} />
+              <FileField label="Vehicle RC" name="vehicle_rc" value={formData.vehicle_rc} onChange={handleFileChange} isEdit={isEdit} onView={setPreviewFile} onDownload={handleDownload} />
+            </Grid>
+          </Section>
+
+        </div>
+
+        {/* FOOTER */}
+        <div className="flex justify-end gap-3 px-6 py-4 border-t bg-gray-50">
+          {isEdit && (
+            <button onClick={() => setIsEdit(false)} className="px-4 py-2 text-sm border rounded-md">
+              Cancel
+            </button>
+          )}
+
+          <button onClick={isEdit ? handleUpdate : () => setIsEdit(true)} className="px-5 py-2 text-sm bg-blue-600 text-white rounded-md">
+            {isEdit ? "Save" : "Edit"}
+          </button>
+
+          <button onClick={handleDelete} className="px-5 py-2 text-sm bg-red-600 text-white rounded-md">
+            Delete
+          </button>
         </div>
       </div>
 
-      {/* Personal Info */}
-      <Section title="Personal Information">
-        <InfoGrid>
-          <Info label="Driver ID" value={driver.driver_id} />
-          <Info label="Phone" value={driver.phone_number} />
-          <Info label="Area" value={driver.area} />
-          <Info
-            label="Created At"
-            value={new Date(driver.created_at).toLocaleString()}
-          />
-          <Info
-            label="Address"
-            value={driver.permanent_address}
-            full
-          />
-        </InfoGrid>
-      </Section>
+      {/* ✅ PREVIEW MODAL */}
+      {previewFile && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70">
+          <div className="bg-white p-4 rounded-lg max-w-3xl w-full relative">
 
-      {/* Vehicle Info */}
-      <Section title="Vehicle Information">
-        <InfoGrid>
-          <Info label="Vehicle Number" value={driver.vehicle_number} />
-          <Info label="Vehicle Model" value={driver.vehicle_model} />
-          <Info label="Vehicle Owner" value={driver.vehicle_owner} />
-        </InfoGrid>
-      </Section>
+            <button
+              onClick={() => setPreviewFile(null)}
+              className="absolute top-2 right-3 text-lg"
+            >
+              ✕
+            </button>
 
-      {/* Bank Info */}
-      <Section title="Bank Details">
-        <InfoGrid>
-          <Info label="Account Number" value={driver.account_number} />
-          <Info label="Bank Name" value={driver.bank_name} />
-          <Info label="Branch" value={driver.branch_name} />
-          <Info label="IFSC Code" value={driver.ifsc_code} />
-        </InfoGrid>
-      </Section>
-
-      {/* Documents */}
-      <Section title="Documents">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <DocCard title="Driving License" src={driver.driving_license} />
-          <DocCard title="Aadhar Card" src={driver.aadhar_card} />
-          <DocCard title="Vehicle RC" src={driver.vehicle_rc} />
+            {previewFile.match(/\.(jpeg|jpg|png|gif)$/i) ? (
+              <img src={previewFile} alt="preview" className="w-full max-h-[80vh] object-contain" />
+            ) : (
+              <iframe src={previewFile} title="doc" className="w-full h-[80vh]" />
+            )}
+          </div>
         </div>
-      </Section>
+      )}
 
-      {/* Back Button */}
-      <div className="flex justify-end">
-        <button
-          onClick={() => navigate(-1)}
-          className="px-6 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium"
-        >
-          Back
-        </button>
-      </div>
     </div>
   );
 };
 
-export default DriverDetails;
+export default DriverDetailsModal;
 
-/* ---------- UI COMPONENTS ---------- */
+/* COMPONENTS */
 
 const Section = ({ title, children }) => (
-  <div className="bg-white rounded-2xl shadow-sm p-6">
-    <h2 className="text-sm font-semibold text-gray-800 mb-4">{title}</h2>
+  <div>
+    <h2 className="text-sm font-medium text-gray-700 mb-3">{title}</h2>
     {children}
   </div>
 );
 
-const InfoGrid = ({ children }) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-    {children}
-  </div>
+const Grid = ({ children }) => (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{children}</div>
 );
 
-const Info = ({ label, value, full }) => (
-  <div className={full ? "sm:col-span-2" : ""}>
-    <p className="text-xs text-gray-500">{label}</p>
-    <p className="font-medium text-gray-800">{value || "-"}</p>
-  </div>
-);
+const FileField = ({ label, name, value, onChange, isEdit, onView, onDownload }) => {
+  const baseURL = (axiosInstance.defaults.baseURL || "").replace(/\/$/, "");
 
-const DocCard = ({ title, src }) => (
-  <div className="border rounded-xl p-3 hover:shadow-md transition">
-    <p className="text-xs text-gray-500 mb-2">{title}</p>
-    <img
-      src={src}
-      alt={title}
-      className="w-full h-40 object-cover rounded-lg border"
-    />
+  // value can be a string (URL from server) OR a File object (newly picked)
+  const isFile = value instanceof File;
+
+  const fileUrl = isFile
+    ? URL.createObjectURL(value)          // blob preview for newly picked file
+    : value
+    ? value.startsWith("http")
+      ? value
+      : `${baseURL}/${value.replace(/^\//, "")}`
+    : null;
+
+  return (
+    <div>
+      <p className="text-xs text-gray-400 mb-1">{label}</p>
+
+      {fileUrl ? (
+        <div className="flex flex-col gap-2 mb-2">
+          {/* Preview / View / Download row */}
+          <div className="flex gap-4 items-center">
+            {isFile ? (
+              // Newly picked file — show inline preview + "Change" label
+              fileUrl.match(/\.(jpeg|jpg|png|gif|webp)$/i) ||
+              value.type?.startsWith("image/") ? (
+                <img
+                  src={fileUrl}
+                  alt={label}
+                  className="w-14 h-14 rounded-md object-cover border"
+                />
+              ) : (
+                <span className="text-xs text-gray-600 truncate max-w-[160px]">
+                  📄 {value.name}
+                </span>
+              )
+            ) : (
+              // Existing server file — View / Download buttons
+              <>
+                <button
+                  onClick={() => onView(fileUrl)}
+                  className="text-blue-600 text-xs"
+                >
+                  View
+                </button>
+                <button
+                  onClick={() => onDownload(fileUrl)}
+                  className="text-green-600 text-xs"
+                >
+                  Download
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      ) : (
+        <p className="text-xs text-gray-400 mb-1">No file uploaded</p>
+      )}
+
+      {/* File input — always visible in edit mode */}
+      {isEdit && (
+        <label className="inline-flex items-center gap-1 cursor-pointer mt-1">
+          <span className="text-xs text-blue-600 underline">
+            {fileUrl ? "Change file" : "Upload file"}
+          </span>
+          <input
+            type="file"
+            name={name}
+            onChange={onChange}
+            className="hidden"
+          />
+        </label>
+      )}
+    </div>
+  );
+};
+const Field = ({ label, name, value, editable, onChange }) => (
+  <div>
+    <p className="text-xs text-gray-400 mb-1">{label}</p>
+    {editable ? (
+      <input
+        name={name}
+        value={value || ""}
+        onChange={onChange}
+        className="w-full px-3 py-2 text-sm border rounded-md"
+      />
+    ) : (
+      <div className="px-3 py-2 text-sm bg-gray-100 rounded-md">
+        {value || "-"}
+      </div>
+    )}
   </div>
 );

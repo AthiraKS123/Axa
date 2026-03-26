@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { registerAdmin } from "../api/RegisterApi";
+import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function AdminRegister() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     first_name: "",
     last_name: "",
@@ -52,6 +55,8 @@ export default function AdminRegister() {
       const res = await registerAdmin(formData);
       alert(res.message); // Success message
 
+      navigate("/login");
+
       // Reset form
       setFormData({
         first_name: "",
@@ -75,23 +80,26 @@ export default function AdminRegister() {
   };
 
   return (
-    <div className="h-screen bg-white overflow-hidden">
-      <header className="h-20 bg-white flex items-center justify-end px-8 border-b border-gray-100">
-        <button className="rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-4 focus:ring-blue-300">
-          Contact Support
-        </button>
-      </header>
-      <div className="grid h-[calc(100vh-5rem)] lg:grid-cols-[3fr_2fr] xl:grid-cols-[4fr_2fr]">
-        <div className="flex items-center justify-center bg-violet-50 px-6">
+    // <div className="h-screen bg-white overflow-hidden">
+
+    <div className="h-screen bg-gradient-to-br from-violet-50 via-white to-blue-50 overflow-hidden">
+     
+      {/* <div className="grid h-[calc(100vh-5rem)] lg:grid-cols-[3fr_2fr] xl:grid-cols-[4fr_2fr]"> */}
+      <div className="grid h-screen lg:grid-cols-[3fr_2fr] xl:grid-cols-[4fr_2fr]">
+        {/* <div className="flex items-center justify-center bg-violet-50 px-6">
+         */}
+         <div className="flex items-center justify-center px-6 py-10">
           <div className="w-full max-w-lg">
-            <h1 className="text-[26px] font-bold text-gray-900 mb-1">
+            <h1 className="text-[26px] font-bold text-gray-900 mb-9">
               Admin Registration
             </h1>
-            <p className="text-sm text-gray-600 mb-5 max-w-sm">
+            {/* <p className="text-sm text-gray-600 mb-5 max-w-sm">
               Create your administrator account.
-            </p>
+            </p> */}
 
-            <div className="bg-white rounded-3xl shadow-[0_24px_50px_-18px_rgba(0,0,0,0.15)] p-8">
+            {/* <div className="bg-white rounded-3xl shadow-[0_24px_50px_-18px_rgba(0,0,0,0.15)] p-8"> */}
+
+            <div className="bg-white/80 backdrop-blur-lg border border-gray-100 rounded-2xl shadow-xl p-8 sm:p-10">
               <h2 className="text-sm font-semibold text-gray-900 mb-4">
                 Register new admin
               </h2>
@@ -106,8 +114,7 @@ export default function AdminRegister() {
                     name="first_name"
                     value={formData.first_name}
                     onChange={handleChange}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
-                  />
+className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"                  />
                   {errors.first_name && (
                     <p className="text-xs text-red-500 mt-1">{errors.first_name}</p>
                   )}
@@ -122,8 +129,7 @@ export default function AdminRegister() {
                     name="last_name"
                     value={formData.last_name}
                     onChange={handleChange}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
-                  />
+className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"                  />
                   {errors.last_name && (
                     <p className="text-xs text-red-500 mt-1">{errors.last_name}</p>
                   )}
@@ -138,8 +144,7 @@ export default function AdminRegister() {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
-                  />
+className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"                  />
                   {errors.email && (
                     <p className="text-xs text-red-500 mt-1">{errors.email}</p>
                   )}
@@ -154,8 +159,7 @@ export default function AdminRegister() {
                     name="username"
                     value={formData.username}
                     onChange={handleChange}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
-                  />
+className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"                  />
                   {errors.username && (
                     <p className="text-xs text-red-500 mt-1">{errors.username}</p>
                   )}
@@ -177,9 +181,12 @@ export default function AdminRegister() {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-3 text-gray-400"
+                      // className="absolute inset-y-0 right-3 text-gray-400"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                     >
-                      {showPassword ? "🙈" : "👁"}
+                      {/* {showPassword ? "🙈" : "👁"} */}
+
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
                   {errors.password && (
@@ -192,10 +199,22 @@ export default function AdminRegister() {
               <button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300"
+                // className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300"
+                className="mt-6 w-full rounded-lg bg-gradient-to-r from-blue-600 to-violet-600 py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-blue-200"
               >
                 {loading ? "Registering..." : "Register Admin"}
               </button>
+              <div className="mt-6 text-center">
+  <p className="text-sm text-gray-600">
+    Already have an account?{" "}
+    <span
+      onClick={() => navigate("/login")}
+      className="text-blue-600 font-medium hover:underline cursor-pointer"
+    >
+      Login
+    </span>
+  </p>
+</div>
             </div>
           </div>
         </div>

@@ -1,115 +1,164 @@
-import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import axiosInstance from "../../api/axiosInstance";
-import { updateDriver } from "../../api/DriversApi";
+// import { useEffect, useState } from "react";
+// import { useParams, useNavigate } from "react-router-dom";
+// import axiosInstance from "../../api/axiosInstance";
+// import { updateDriver } from "../../api/DriversApi";
 
-const EditDriver = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
+// const EditDrivers = () => {
+//   const { id } = useParams();
+//   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    driver_name: "",
-    phone_number: "",
-    permanent_address: "",
-    area: "",
-  });
+//   const [formData, setFormData] = useState({
+//     driver_name: "",
+//     phone_number: "",
+//     permanent_address: "",
+//     area: "",
+//   });
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+//   const [loading, setLoading] = useState(true);
+//   const [saving, setSaving] = useState(false);
+//   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const fetchDriver = async () => {
-      try {
-        const res = await axiosInstance.get(`/admin/drivers/${id}/`);
-        setFormData({
-          driver_name: res.data.driver_name || "",
-          phone_number: res.data.phone_number || "",
-          permanent_address: res.data.permanent_address || "",
-          area: res.data.area || "",
-        });
-      } catch (err) {
-        setError("Failed to load driver");
-      } finally {
-        setLoading(false);
-      }
-    };
+//   useEffect(() => {
+//     const fetchDriver = async () => {
+//       try {
+//         const res = await axiosInstance.get(`/admin/drivers/${id}/`);
 
-    fetchDriver();
-  }, [id]);
+//         setFormData({
+//           driver_name: res.data.driver_name || "",
+//           phone_number: res.data.phone_number || "",
+//           permanent_address: res.data.permanent_address || "",
+//           area: res.data.area || "",
+//         });
+//       } catch (err) {
+//         console.error(err);
+//         setError("Failed to load driver");
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+//     fetchDriver();
+//   }, [id]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await updateDriver(id, formData);
-      navigate(-1); // back to list/details
-    } catch (err) {
-      setError("Failed to update driver");
-    }
-  };
+//   const handleChange = (e) => {
+//     setFormData({
+//       ...formData,
+//       [e.target.name]: e.target.value,
+//     });
+//   };
 
-  if (loading) return <div className="text-center mt-10">Loading...</div>;
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
 
-  return (
-    <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow">
-      <h2 className="text-xl font-semibold mb-4">Edit Driver</h2>
+//     try {
+//       setSaving(true);
+//       await updateDriver(id, formData);
+//       alert("Driver updated successfully");
+//     navigate("/drivers"); // go back to list
+//     } catch (err) {
+//       console.error(err);
+//       setError("Failed to update driver");
+//     } finally {
+//       setSaving(false);
+//     }
+//   };
 
-      {error && <p className="text-red-500 mb-3">{error}</p>}
+//   if (loading) {
+//     return (
+//       <div className="flex justify-center mt-20 text-gray-500">
+//         Loading driver details...
+//       </div>
+//     );
+//   }
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          name="driver_name"
-          value={formData.driver_name}
-          onChange={handleChange}
-          placeholder="Driver Name"
-          className="w-full border px-3 py-2 rounded"
-        />
+//   return (
+//     <div className="min-h-screen bg-gray-50 flex justify-center py-10">
+//       <div className="w-full max-w-xl bg-white shadow-md rounded-xl p-8">
 
-        <input
-          name="phone_number"
-          value={formData.phone_number}
-          onChange={handleChange}
-          placeholder="Phone Number"
-          className="w-full border px-3 py-2 rounded"
-        />
+//         <h2 className="text-2xl font-semibold text-gray-800 mb-6">
+//           Edit Driver
+//         </h2>
 
-        <input
-          name="area"
-          value={formData.area}
-          onChange={handleChange}
-          placeholder="Area"
-          className="w-full border px-3 py-2 rounded"
-        />
+//         {error && (
+//           <p className="text-red-500 mb-4">{error}</p>
+//         )}
 
-        <textarea
-          name="permanent_address"
-          value={formData.permanent_address}
-          onChange={handleChange}
-          placeholder="Permanent Address"
-          className="w-full border px-3 py-2 rounded"
-        />
+//         <form onSubmit={handleSubmit} className="space-y-5">
 
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="px-4 py-2 bg-gray-100 rounded"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="px-4 py-2 bg-green-600 text-white rounded"
-          >
-            Save
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-};
+//           <div>
+//             <label className="block text-sm text-gray-600 mb-1">
+//               Driver Name
+//             </label>
+//             <input
+//               name="driver_name"
+//               value={formData.driver_name}
+//               onChange={handleChange}
+//               className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+//               required
+//             />
+//           </div>
 
-export default EditDriver;
+//           <div>
+//             <label className="block text-sm text-gray-600 mb-1">
+//               Phone Number
+//             </label>
+//             <input
+//               name="phone_number"
+//               value={formData.phone_number}
+//               onChange={handleChange}
+//               className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+//               required
+//             />
+//           </div>
+
+//           <div>
+//             <label className="block text-sm text-gray-600 mb-1">
+//               Area
+//             </label>
+//             <input
+//               name="area"
+//               value={formData.area}
+//               onChange={handleChange}
+//               className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+//             />
+//           </div>
+
+//           <div>
+//             <label className="block text-sm text-gray-600 mb-1">
+//               Permanent Address
+//             </label>
+//             <textarea
+//               name="permanent_address"
+//               value={formData.permanent_address}
+//               onChange={handleChange}
+//               rows="3"
+//               className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+//             />
+//           </div>
+
+//           <div className="flex justify-end gap-3 pt-4">
+
+//             <button
+//               type="button"
+//               onClick={() => navigate("/drivers")}
+//               className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200"
+//             >
+//               Cancel
+//             </button>
+
+//             <button
+//               type="submit"
+//               className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+//             >
+//               {saving ? "Saving..." : "Update Driver"}
+//             </button>
+
+//           </div>
+
+//         </form>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default EditDrivers;

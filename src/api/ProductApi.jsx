@@ -1,4 +1,4 @@
-import axios from "axios";
+// import axios from "axios";
 import axiosInstance from "./axiosInstance";
 
 export const fetchAllProducts = async () => {
@@ -16,11 +16,35 @@ export const fetchAllProducts = async () => {
 };
 
 
+
 export const addNewProduct = async (formData) => {
   const res = await axiosInstance.post(
     "/admin/products/",
     formData,
     { headers: { "Content-Type": "multipart/form-data" } }
+  );
+  return res.data;
+};
+
+// ✅ NEW: product detail API
+export const fetchProductById = async (productId) => {
+  const response = await axiosInstance.get(`/admin/products/${productId}/`);
+  return response.data;
+};
+
+export const updateProduct = async (productId, formData) => {
+  const res = await axiosInstance.patch(
+    `/admin/products/${productId}/`,
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } }
+  );
+  return res.data;
+};
+
+// ✅ DELETE product
+export const deleteProduct = async (productId) => {
+  const res = await axiosInstance.delete(
+    `/admin/products/${productId}/`
   );
   return res.data;
 };
