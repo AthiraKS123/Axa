@@ -3,6 +3,7 @@ import axiosInstance from "./axiosInstance";
 // ✅ FETCH ALL WATERCANS
 export const fetchAllWatercans = async () => {
   const response = await axiosInstance.get("/admin/watercans/");
+  console.log(response)
   return response.data;
 };
 

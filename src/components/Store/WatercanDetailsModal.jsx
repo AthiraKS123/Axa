@@ -90,8 +90,14 @@ const WatercanDetailsModal = ({ id, onClose }) => {
 
         {/* Details */}
         <div className="grid grid-cols-2 gap-4 text-sm">
+          <Detail label="Category" value={data.category_name || "—"} />
+          <Detail label="Status" value={data.is_active ? "Active" : "Inactive"} highlight={data.is_active} />
           <Detail label="Price" value={`₹ ${data.price}`} highlight />
           <Detail label="Capacity" value={`${data.litres} Litres`} />
+          <Detail label="GST" value={`₹ ${data.gst || "0"}`} />
+          <Detail label="Delivery Charge" value={`₹ ${data.delivery_charge || "0"}`} />
+          <Detail label="Delivery GST" value={`₹ ${data.delivery_gst || "0"}`} />
+          <Detail label="Driver Commission" value={`₹ ${data.driver_commission || "0"}`} />
           <Detail
             label="Description"
             value={data.description || "—"}

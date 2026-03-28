@@ -347,8 +347,29 @@ const AllWatercans = () => {
         cell: ({ row }) => pageIndex * pageSize + row.index + 1,
       },
       {
+        header: "Image",
+        cell: ({ row }) =>
+          row.original.image ? (
+            <img
+              src={row.original.image}
+              alt={row.original.name}
+              className="w-10 h-10 rounded-lg object-cover border"
+            />
+          ) : (
+            <span className="text-gray-300">—</span>
+          ),
+      },
+      {
         header: "Name",
         accessorKey: "name",
+      },
+      {
+        header: "Category",
+        cell: ({ row }) => (
+          <span className="px-2 py-1 text-xs bg-purple-50 text-purple-600 rounded-full capitalize">
+            {row.original.category_name || "—"}
+          </span>
+        ),
       },
       {
         header: "Litres",
@@ -357,6 +378,37 @@ const AllWatercans = () => {
       {
         header: "Price",
         cell: ({ row }) => `₹ ${row.original.price}`,
+      },
+      {
+        header: "GST",
+        cell: ({ row }) => `₹ ${row.original.gst || "0"}`,
+      },
+      {
+        header: "Delivery",
+        cell: ({ row }) => (
+          <div className="text-xs">
+            <div>Charge: ₹ {row.original.delivery_charge || "0"}</div>
+            <div className="text-gray-400">GST: ₹ {row.original.delivery_gst || "0"}</div>
+          </div>
+        ),
+      },
+      {
+        header: "Commission",
+        cell: ({ row }) => `₹ ${row.original.driver_commission || "0"}`,
+      },
+      {
+        header: "Status",
+        cell: ({ row }) => (
+          <span
+            className={`px-2 py-1 text-xs rounded-full font-medium ${
+              row.original.is_active
+                ? "bg-green-50 text-green-600"
+                : "bg-red-50 text-red-500"
+            }`}
+          >
+            {row.original.is_active ? "Active" : "Inactive"}
+          </span>
+        ),
       },
       {
         header: "Actions",
@@ -437,10 +489,9 @@ const AllWatercans = () => {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="bg-white rounded-2xl shadow-sm overflow-x-auto">
+        <table className="w-full text-sm min-w-[900px]">
           <thead className="bg-gray-50 text-gray-500">
-            {" "}
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((header) => (
@@ -489,7 +540,7 @@ const AllWatercans = () => {
 
             {paginatedData.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center py-10 text-gray-400">
+                <td colSpan={11} className="text-center py-10 text-gray-400">
                   No watercans found
                 </td>
               </tr>
