@@ -146,7 +146,7 @@ const AllProducts = () => {
                   {product.name}
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-600">
-                  {product.category}
+                  {product.category_name}
                 </td>
                 <td className="px-6 py-4 text-sm">₹ {product.price}</td>
                 {/* <td className="px-6 py-4">

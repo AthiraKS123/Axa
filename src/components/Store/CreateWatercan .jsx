@@ -11,6 +11,11 @@ const CreateWatercan = ({ onClose, onSuccess,editData  }) => {
     description: "",
     price: "",
     litres: "",
+    gst: "",
+    delivery_charge: "",
+    delivery_gst: "",
+    driver_commission: "",
+    is_active: true,
     image: null,
   });
 
@@ -29,6 +34,11 @@ const CreateWatercan = ({ onClose, onSuccess,editData  }) => {
       description: editData.description || "",
       price: editData.price || "",
       litres: editData.litres || "",
+      gst: editData.gst || "",
+      delivery_charge: editData.delivery_charge || "",
+      delivery_gst: editData.delivery_gst || "",
+      driver_commission: editData.driver_commission || "",
+      is_active: editData.is_active ?? true,
       image: null,
     });
 
@@ -216,6 +226,37 @@ const CreateWatercan = ({ onClose, onSuccess,editData  }) => {
           <div className="grid grid-cols-2 gap-3">
             <Input label="Litres" name="litres" value={formData.litres} onChange={handleChange} />
             <Input label="Price (₹)" name="price" value={formData.price} onChange={handleChange} />
+          </div>
+
+          {/* GST & Charges */}
+          <div className="grid grid-cols-2 gap-3">
+            <Input label="GST (₹)" name="gst" value={formData.gst} onChange={handleChange} />
+            <Input label="Delivery Charge (₹)" name="delivery_charge" value={formData.delivery_charge} onChange={handleChange} />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Input label="Delivery GST (₹)" name="delivery_gst" value={formData.delivery_gst} onChange={handleChange} />
+            <Input label="Driver Commission (₹)" name="driver_commission" value={formData.driver_commission} onChange={handleChange} />
+          </div>
+
+          {/* Active Status */}
+          <div className="flex items-center justify-between px-3 py-3 bg-gray-50 rounded-lg">
+            <label className="text-sm text-gray-600 font-medium">Active Status</label>
+            <button
+              type="button"
+              onClick={() =>
+                setFormData((prev) => ({ ...prev, is_active: !prev.is_active }))
+              }
+              className={`relative w-11 h-6 rounded-full transition-colors ${
+                formData.is_active ? "bg-green-500" : "bg-gray-300"
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                  formData.is_active ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
           </div>
 
           {/* Description */}
