@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import axiosInstance from "../../api/axiosInstance";
-import { updateDriver, deleteDriver,removeDriverZone } from "../../api/DriversApi";
+import {
+  updateDriver,
+  deleteDriver,
+  removeDriverZone,
+  updateDriverZone,
+} from "../../api/DriversApi";
 import { fetchAllZones } from "../../api/ZoneApi";
 import { assignZoneToDriver, fetchDriverZone } from "../../api/DriversApi";
 import Swal from "sweetalert2";
@@ -15,6 +20,9 @@ const DriverDetailsModal = ({ driverId, onClose }) => {
   const [selectedZone, setSelectedZone] = useState("");
   // const [assignedZone, setAssignedZone] = useState(null);
   const [assignedZone, setAssignedZone] = useState([]);
+  const [editingZoneId, setEditingZoneId] = useState(null);
+  const [editingZoneValue, setEditingZoneValue] = useState("");
+  const [assigning, setAssigning] = useState(false);
 
   useEffect(() => {
     const fetchDriver = async () => {
@@ -32,26 +40,26 @@ const DriverDetailsModal = ({ driverId, onClose }) => {
   }, [driverId]);
 
   const handleRemoveZone = async (zoneAssignId) => {
-  const confirm = await Swal.fire({
-    title: "Remove zone?",
-    icon: "warning",
-    showCancelButton: true,
-  });
+    const confirm = await Swal.fire({
+      title: "Remove zone?",
+      icon: "warning",
+      showCancelButton: true,
+    });
 
-  if (!confirm.isConfirmed) return;
+    if (!confirm.isConfirmed) return;
 
-  try {
-    await removeDriverZone(zoneAssignId);
+    try {
+      await removeDriverZone(zoneAssignId);
 
-    const updatedZone = await fetchDriverZone(driverId);
-    setAssignedZone([...(updatedZone || [])].reverse());
+      const updatedZone = await fetchDriverZone(driverId);
+      setAssignedZone([...(updatedZone || [])].reverse());
 
-    Swal.fire("Removed!", "", "success");
-  } catch (err) {
-    console.error(err);
-    Swal.fire("Error", "Failed to remove zone", "error");
-  }
-};
+      Swal.fire("Removed!", "", "success");
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", "Failed to remove zone", "error");
+    }
+  };
 
   useEffect(() => {
     const loadZones = async () => {
@@ -88,7 +96,6 @@ const DriverDetailsModal = ({ driverId, onClose }) => {
       return Swal.fire("Error", "Please select a zone", "error");
     }
 
-    // ✅ CHECK: already assigned
     const alreadyAssigned = (assignedZone || []).some(
       (z) => Number(z.zone) === Number(selectedZone),
     );
@@ -102,6 +109,8 @@ const DriverDetailsModal = ({ driverId, onClose }) => {
     }
 
     try {
+      setAssigning(true); // ✅ START LOADING
+
       await assignZoneToDriver(driverId, {
         zone: Number(selectedZone),
       });
@@ -120,6 +129,8 @@ const DriverDetailsModal = ({ driverId, onClose }) => {
     } catch (err) {
       console.error("ZONE ERROR:", err.response?.data);
       Swal.fire("Error", "Zone assignment failed", "error");
+    } finally {
+      setAssigning(false); // ✅ STOP LOADING
     }
   };
 
@@ -156,6 +167,29 @@ const DriverDetailsModal = ({ driverId, onClose }) => {
     } catch (error) {
       console.error("Download failed", error);
       Swal.fire("Error", "Download failed", "error");
+    }
+  };
+
+  const handleUpdateZone = async (zoneAssignId) => {
+    if (!editingZoneValue) {
+      return Swal.fire("Error", "Select a zone", "error");
+    }
+
+    try {
+      await updateDriverZone(zoneAssignId, {
+        zone: Number(editingZoneValue),
+      });
+
+      const updatedZone = await fetchDriverZone(driverId);
+      setAssignedZone([...(updatedZone || [])].reverse());
+
+      setEditingZoneId(null);
+      setEditingZoneValue("");
+
+      Swal.fire("Updated!", "Zone updated successfully", "success");
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", "Failed to update zone", "error");
     }
   };
 
@@ -337,38 +371,87 @@ const DriverDetailsModal = ({ driverId, onClose }) => {
 
               <button
                 onClick={handleAssignZone}
-                className="px-4 py-2 bg-green-600 text-white text-sm rounded-md"
+                disabled={assigning}
+                className={`px-4 py-2 text-white text-sm rounded-md ${
+                  assigning ? "bg-gray-400 cursor-not-allowed" : "bg-green-600"
+                }`}
               >
-                Assign
+                {assigning ? "Assigning..." : "Assign"}
               </button>
             </div>
           </Section>
           <Section title="Assigned Zone">
-  <div className="px-3 py-2 text-sm bg-gray-100 rounded-md">
-    {assignedZone && assignedZone.length > 0 ? (
-      <div className="flex flex-wrap gap-2">
-        {assignedZone.map((z) => (
-          <div
-            key={z.id}
-            className="flex items-center gap-2 px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-md"
-          >
-            <span>{z.zone_name}</span>
+            <div className="px-3 py-2 text-sm bg-gray-100 rounded-md">
+              {assignedZone && assignedZone.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {assignedZone.map((z) => (
+                    <div
+                      key={z.id}
+                      className="flex items-center gap-2 px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-md"
+                    >
+                      {editingZoneId === z.id ? (
+                        <>
+                          <select
+                            value={editingZoneValue}
+                            onChange={(e) =>
+                              setEditingZoneValue(e.target.value)
+                            }
+                            className="text-xs border rounded px-1 py-0.5"
+                          >
+                            <option value="">Select</option>
+                            {zones.map((zone) => (
+                              <option key={zone.id} value={zone.id}>
+                                {zone.name}
+                              </option>
+                            ))}
+                          </select>
 
-            {/* DELETE BUTTON */}
-            <button
-              onClick={() => handleRemoveZone(z.id)}
-              className="text-red-500 hover:text-red-700 text-xs"
-            >
-              ✕
-            </button>
-          </div>
-        ))}
-      </div>
-    ) : (
-      "No zone assigned"
-    )}
-  </div>
-</Section>
+                          <button
+                            onClick={() => handleUpdateZone(z.id)}
+                            className="text-green-600"
+                          >
+                            ✔
+                          </button>
+
+                          <button
+                            onClick={() => setEditingZoneId(null)}
+                            className="text-gray-500"
+                          >
+                            ✕
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <span>{z.zone_name}</span>
+
+                          {/* EDIT BUTTON */}
+                          <button
+                            onClick={() => {
+                              setEditingZoneId(z.id);
+                              setEditingZoneValue(z.zone);
+                            }}
+                            className="text-yellow-600 text-xs"
+                          >
+                            ✎
+                          </button>
+
+                          {/* DELETE BUTTON */}
+                          <button
+                            onClick={() => handleRemoveZone(z.id)}
+                            className="text-red-500 text-xs"
+                          >
+                            ✕
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                "No zone assigned"
+              )}
+            </div>
+          </Section>
 
           <Section title="Bank Details">
             <Grid>

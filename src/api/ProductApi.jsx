@@ -19,7 +19,7 @@ export const fetchAllProducts = async () => {
 
 export const addNewProduct = async (formData) => {
   const res = await axiosInstance.post(
-    "/admin/products/",
+    "/admin/products/create/",
     formData,
     { headers: { "Content-Type": "multipart/form-data" } }
   );

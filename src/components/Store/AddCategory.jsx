@@ -114,74 +114,99 @@ const AllCategories = () => {
       {/* Table */}
       <div className="bg-white rounded-2xl shadow-md overflow-hidden">
         <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
-                Sl No
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
-                Category ID
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
-                Name
-              </th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">
-                Status
-              </th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">
-                Actions
-              </th>
-            </tr>
-          </thead>
+         <thead className="bg-gray-50">
+  <tr>
+    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
+      Sl No
+    </th>
+    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
+      Category ID
+    </th>
+    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
+      Name
+    </th>
+    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
+      Created
+    </th>
+    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
+      Updated
+    </th>
+    <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">
+      Status
+    </th>
+    <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">
+      Actions
+    </th>
+  </tr>
+</thead>
 
-          <tbody className="divide-y divide-gray-100">
-            {filteredCategories.map((cat, index) => (
-              <tr key={cat.id} className="hover:bg-gray-50 transition">
-                <td className="px-6 py-4 text-sm">{index + 1}</td>
+<tbody className="divide-y divide-gray-100">
+  {filteredCategories.map((cat, index) => (
+    <tr key={cat.id} className="hover:bg-gray-50 transition">
+      <td className="px-6 py-4 text-sm">{index + 1}</td>
 
-                <td className="px-6 py-4 text-sm text-gray-600">#{cat.id}</td>
+      <td className="px-6 py-4 text-sm text-gray-600">
+        #{cat.id}
+      </td>
 
-                <td className="px-6 py-4 text-sm font-medium text-gray-800">
-                  {cat.name}
-                </td>
+      <td className="px-6 py-4 text-sm font-medium text-gray-800">
+        {cat.name}
+      </td>
 
-                <td className="px-6 py-4 text-center">
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                      cat.is_active
-                        ? "bg-green-100 text-green-800"
-                        : "bg-red-100 text-red-800"
-                    }`}
-                  >
-                    {cat.is_active ? "Active" : "Inactive"}
-                  </span>
-                </td>
+      {/* CREATED */}
+      <td className="px-6 py-4 text-sm text-gray-500">
+        {cat.created_at
+          ? new Date(cat.created_at).toLocaleDateString()
+          : "-"}
+      </td>
 
-                <td className="px-6 py-4 text-center">
-                  <button
-  onClick={() => setEditCategory(cat)}
-  className="inline-flex items-center mr-2 px-3 py-1 border border-blue-500 text-blue-600 rounded-full text-xs hover:bg-blue-50 transition"
->
-  Edit
-</button>
-                  <button
-                    onClick={() => handleDelete(cat.id)}
-                    className="inline-flex items-center px-3 py-1 border border-red-500 text-red-600 rounded-full text-xs hover:bg-red-50 transition"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
+      {/* UPDATED */}
+      <td className="px-6 py-4 text-sm text-gray-500">
+        {cat.updated_at
+          ? new Date(cat.updated_at).toLocaleDateString()
+          : "-"}
+      </td>
 
-            {filteredCategories.length === 0 && (
-              <tr>
-                <td colSpan={5} className="text-center py-6 text-gray-500">
-                  No categories found
-                </td>
-              </tr>
-            )}
-          </tbody>
+      {/* STATUS */}
+      <td className="px-6 py-4 text-center">
+        <span
+          className={`px-3 py-1 rounded-full text-xs font-semibold ${
+            cat.is_active
+              ? "bg-green-100 text-green-800"
+              : "bg-red-100 text-red-800"
+          }`}
+        >
+          {cat.is_active ? "Active" : "Inactive"}
+        </span>
+      </td>
+
+      {/* ACTIONS */}
+      <td className="px-6 py-4 text-center">
+        <button
+          onClick={() => setEditCategory(cat)}
+          className="mr-2 px-3 py-1 border border-blue-500 text-blue-600 rounded-full text-xs hover:bg-blue-50"
+        >
+          Edit
+        </button>
+
+        <button
+          onClick={() => handleDelete(cat.id)}
+          className="px-3 py-1 border border-red-500 text-red-600 rounded-full text-xs hover:bg-red-50"
+        >
+          Delete
+        </button>
+      </td>
+    </tr>
+  ))}
+
+  {filteredCategories.length === 0 && (
+    <tr>
+      <td colSpan={7} className="text-center py-6 text-gray-500">
+        No categories found
+      </td>
+    </tr>
+  )}
+</tbody>
         </table>
       </div>
 
