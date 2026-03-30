@@ -36,6 +36,8 @@ const AllProducts = () => {
     "Are you sure you want to delete this product?"
   );
 
+
+
   if (!confirmDelete) return;
 
   try {

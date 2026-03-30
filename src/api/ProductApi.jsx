@@ -40,11 +40,16 @@ export const updateProduct = async (productId, formData) => {
   );
   return res.data;
 };
-
-// ✅ DELETE product
 export const deleteProduct = async (productId) => {
-  const res = await axiosInstance.delete(
-    `/admin/products/${productId}/`
-  );
-  return res.data;
+  try {
+    const res = await axiosInstance.delete(
+      `/admin/products/${productId}/delete/`
+    );
+    return res.data;
+  } catch (error) {
+    console.error("FULL ERROR:", error.response);
+    console.log("DATA:", error.response?.data);
+    console.log("STATUS:", error.response?.status);
+    throw error;
+  }
 };

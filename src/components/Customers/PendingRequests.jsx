@@ -124,7 +124,7 @@ export default function PendingCustomers() {
                     <th className="px-4 py-3">Sl No</th>
                     <th className="px-4 py-3">Customer ID</th>
                     <th className="px-4 py-3">Name</th>
-                    <th className="px-4 py-3">Address</th>
+                    {/* <th className="px-4 py-3">Address</th> */}
                     <th className="px-4 py-3">Phone</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-center">Actions</th>
@@ -141,7 +141,7 @@ export default function PendingCustomers() {
                         #{c.customer_id}
                       </td>
                       <td className="px-4 py-3">{c.name}</td>
-                      <td className="px-4 py-3">{c.address}</td>
+                      {/* <td className="px-4 py-3">{c.address}</td> */}
                       <td className="px-4 py-3">{c.phone_number}</td>
                       <td className="px-4 py-3">
                         <span className="px-3 py-1 rounded-full text-xs bg-orange-100 text-orange-600">

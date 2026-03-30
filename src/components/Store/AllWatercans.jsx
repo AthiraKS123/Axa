@@ -363,14 +363,14 @@ const AllWatercans = () => {
         header: "Name",
         accessorKey: "name",
       },
-      {
-        header: "Category",
-        cell: ({ row }) => (
-          <span className="px-2 py-1 text-xs bg-purple-50 text-purple-600 rounded-full capitalize">
-            {row.original.category_name || "—"}
-          </span>
-        ),
-      },
+      // {
+      //   header: "Category",
+      //   cell: ({ row }) => (
+      //     <span className="px-2 py-1 text-xs bg-purple-50 text-purple-600 rounded-full capitalize">
+      //       {row.original.category_name || "—"}
+      //     </span>
+      //   ),
+      // },
       {
         header: "Litres",
         cell: ({ row }) => `${row.original.litres} L`,
@@ -379,23 +379,23 @@ const AllWatercans = () => {
         header: "Price",
         cell: ({ row }) => `₹ ${row.original.price}`,
       },
-      {
-        header: "GST",
-        cell: ({ row }) => `₹ ${row.original.gst || "0"}`,
-      },
-      {
-        header: "Delivery",
-        cell: ({ row }) => (
-          <div className="text-xs">
-            <div>Charge: ₹ {row.original.delivery_charge || "0"}</div>
-            <div className="text-gray-400">GST: ₹ {row.original.delivery_gst || "0"}</div>
-          </div>
-        ),
-      },
-      {
-        header: "Commission",
-        cell: ({ row }) => `₹ ${row.original.driver_commission || "0"}`,
-      },
+      // {
+      //   header: "GST",
+      //   cell: ({ row }) => `₹ ${row.original.gst || "0"}`,
+      // },
+      // {
+      //   header: "Delivery",
+      //   cell: ({ row }) => (
+      //     <div className="text-xs">
+      //       <div>Charge: ₹ {row.original.delivery_charge || "0"}</div>
+      //       <div className="text-gray-400">GST: ₹ {row.original.delivery_gst || "0"}</div>
+      //     </div>
+      //   ),
+      // },
+      // {
+      //   header: "Commission",
+      //   cell: ({ row }) => `₹ ${row.original.driver_commission || "0"}`,
+      // },
       {
         header: "Status",
         cell: ({ row }) => (
