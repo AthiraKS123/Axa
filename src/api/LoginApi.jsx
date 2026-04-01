@@ -44,14 +44,20 @@ export const logoutAdmin = async () => {
     const refreshToken = localStorage.getItem("refreshToken");
 
     if (refreshToken) {
-      await axiosInstance.post("/admin/logout/", {
-        refresh: refreshToken,
-      });
+      await axiosInstance.post(
+        "/admin/logout/",
+        { refresh: refreshToken },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+          },
+        }
+      );
     }
   } catch (error) {
     console.error("Logout API failed:", error);
   } finally {
-    // 🧹 ALWAYS clear storage
+    // 🧹 ALWAYS clear everything
     localStorage.clear();
   }
 };

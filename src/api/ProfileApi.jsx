@@ -10,3 +10,25 @@ export const fetchProfile = async () => {
     throw error;
   }
 };
+
+
+export const updateProfile = async (formData) => {
+  return await axiosInstance.put("/admin/profile/update/", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+};
+
+export const changePassword = async (data) => {
+  try {
+    const res = await axiosInstance.post(
+      "/admin/change-password/",
+      data
+    );
+    return res.data;
+  } catch (err) {
+    console.error("Change password error:", err);
+    throw err;
+  }
+};
