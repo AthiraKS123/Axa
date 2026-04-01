@@ -59,36 +59,26 @@ export const fetchCustomerDetails = async (customer_id) => {
 // ----------------------
 // Approve or reject customer
 // ----------------------
-export const approveCustomer = async (customer_id, isApproved = true) => {
+export const approveCustomer = async (
+  customer_id,
+  isApproved = true,
+  assigned_zone
+) => {
   try {
     const url = `/admin/customers/${customer_id}/approve/`;
 
-    console.log("Approve API called");
-    console.log("Request URL:", url);
-    console.log("Customer ID:", customer_id);
-    console.log("Approval Status:", isApproved);
+    const payload = {
+      is_approved: isApproved,
+      assigned_zone: assigned_zone, // ✅ NEW
+    };
 
-    const response = await axiosInstance.patch(
-      url,
-      { is_approved: isApproved },
-      { headers: { "Content-Type": "application/json" } }
-    );
-
-    console.log("Success Response:", response.data);
+    const response = await axiosInstance.patch(url, payload, {
+      headers: { "Content-Type": "application/json" },
+    });
 
     return response.data;
-
   } catch (error) {
-    console.error("Approve Customer Error:", error.message);
-    console.error("Full Error:", error);
-
-    if (error.response) {
-      console.error("Backend Response:", error.response.data);
-      console.error("Status:", error.response.status);
-    } else if (error.request) {
-      console.error("No response received from server");
-    }
-
+    console.error("Approve Customer Error:", error);
     throw error;
   }
 };

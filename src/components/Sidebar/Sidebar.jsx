@@ -51,14 +51,15 @@ const Sidebar = () => {
         {/* Store*/}
         <div className="mt-4">
           <p className="px-4 text-xs text-gray-400 uppercase mb-1">Store</p>
+           <NavLink to="/add-category" className={linkClass}>
+            <FolderPlus size={18} />
+            Add Category
+          </NavLink>
           <NavLink to="/add-product" className={linkClass}>
             <PackagePlus size={18} />
             Add Product
           </NavLink>
-          <NavLink to="/add-category" className={linkClass}>
-            <FolderPlus size={18} />
-            Add Category
-          </NavLink>
+         
           <NavLink to="/addons" className={linkClass}>
             <PackagePlus size={18} />
             Addons

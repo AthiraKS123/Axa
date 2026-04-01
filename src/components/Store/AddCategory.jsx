@@ -119,18 +119,14 @@ const AllCategories = () => {
     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
       Sl No
     </th>
-    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
-      Category ID
-    </th>
+   
     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
       Name
     </th>
     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
       Created
     </th>
-    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500">
-      Updated
-    </th>
+   
     <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">
       Status
     </th>
@@ -145,9 +141,7 @@ const AllCategories = () => {
     <tr key={cat.id} className="hover:bg-gray-50 transition">
       <td className="px-6 py-4 text-sm">{index + 1}</td>
 
-      <td className="px-6 py-4 text-sm text-gray-600">
-        #{cat.id}
-      </td>
+    
 
       <td className="px-6 py-4 text-sm font-medium text-gray-800">
         {cat.name}
@@ -160,12 +154,7 @@ const AllCategories = () => {
           : "-"}
       </td>
 
-      {/* UPDATED */}
-      <td className="px-6 py-4 text-sm text-gray-500">
-        {cat.updated_at
-          ? new Date(cat.updated_at).toLocaleDateString()
-          : "-"}
-      </td>
+     
 
       {/* STATUS */}
       <td className="px-6 py-4 text-center">
