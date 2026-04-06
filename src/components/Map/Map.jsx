@@ -60,21 +60,43 @@ useEffect(() => {
 
 
   // 📍 Add marker
+  // const handleMapClick = (event) => {
+  //   const lat = event.latLng.lat();
+  //   const lng = event.latLng.lng();
+
+  //   setAreas((prev) => {
+  //     const current = prev[0];
+
+  //     return [
+  //       {
+  //         ...current,
+  //         markers: [...current.markers, { lat, lng }],
+  //       },
+  //     ];
+  //   });
+  // };
+
   const handleMapClick = (event) => {
-    const lat = event.latLng.lat();
-    const lng = event.latLng.lng();
+  const lat = event.latLng.lat();
+  const lng = event.latLng.lng();
 
-    setAreas((prev) => {
-      const current = prev[0];
+  setAreas((prev) => {
+    const current = prev[0];
 
-      return [
-        {
-          ...current,
-          markers: [...current.markers, { lat, lng }],
-        },
-      ];
-    });
-  };
+    // 🚫 Limit to 4 points
+    if (current.markers.length >= 4) {
+      Swal.fire("You can only select 4 points");
+      return prev;
+    }
+
+    return [
+      {
+        ...current,
+        markers: [...current.markers, { lat, lng }],
+      },
+    ];
+  });
+};
 
   // 💾 Save zone
   const handleSaveZone = async () => {
@@ -85,10 +107,10 @@ useEffect(() => {
       return;
     }
 
-    if (lastArea.markers.length < 3) {
-      Swal.fire("Minimum 3 points required");
-      return;
-    }
+   if (lastArea.markers.length !== 4) {
+  Swal.fire("You must select exactly 4 points");
+  return;
+}
 
     try {
       const payload = {
@@ -161,12 +183,12 @@ useEffect(() => {
           googleMapsApiKey="AIzaSyDDNfCA7XMRtecEX2gOXN9f7qjWGWcAUBY"
           libraries={["geometry"]}
         >
-          <GoogleMap
-            mapContainerStyle={containerStyle}
-            center={center}
-            zoom={13}
-            onClick={handleMapClick}
-          >
+      <GoogleMap
+  mapContainerStyle={containerStyle}
+  center={center}
+  zoom={13}
+  onClick={areas[0].markers.length < 4 ? handleMapClick : null}
+>
             {/* 🔵 Saved Zones */}
             {savedZones.map((area, i) => (
               <Polygon

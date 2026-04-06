@@ -184,26 +184,35 @@ const Profile = () => {
           </div>
         )}
 
-        <div>
-          <h2 className="text-xl font-semibold">
-            {profile.full_name || "N/A"}
-          </h2>
+       <div>
+  <h2 className="text-xl font-semibold">
+    {profile.full_name || "N/A"}
+  </h2>
 
-          {/* 🔹 Show phone instead of role */}
-          <p className="text-gray-500 text-sm">
-            {profile.phone_number || "No phone"}
-          </p>
+  <p className="text-gray-500 text-sm">
+    {profile.email}
+  </p>
 
-          <span
-            className={`inline-block mt-2 px-3 py-1 text-xs rounded-full ${
-              profile.is_active
-                ? "bg-green-100 text-green-700"
-                : "bg-red-100 text-red-600"
-            }`}
-          >
-            {profile.is_active ? "Active" : "Inactive"}
-          </span>
-        </div>
+  <div className="flex items-center gap-2 mt-1">
+    <span className="text-xs px-2 py-1 rounded-full bg-purple-100 text-purple-700">
+      {profile.admin_role}
+    </span>
+
+    {/* <span className="text-gray-500 text-sm">
+      {profile.phone_number || "No phone"}
+    </span> */}
+  </div>
+
+  <span
+    className={`inline-block mt-2 px-3 py-1 text-xs rounded-full ${
+      profile.is_active
+        ? "bg-green-100 text-green-700"
+        : "bg-red-100 text-red-600"
+    }`}
+  >
+    {profile.is_active ? "Active" : "Inactive"}
+  </span>
+</div>
       </div>
 
       {/* Details Card */}

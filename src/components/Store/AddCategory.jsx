@@ -127,9 +127,9 @@ const AllCategories = () => {
       Created
     </th>
    
-    <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">
+    {/* <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">
       Status
-    </th>
+    </th> */}
     <th className="px-6 py-3 text-center text-xs font-medium text-gray-500">
       Actions
     </th>
@@ -157,7 +157,7 @@ const AllCategories = () => {
      
 
       {/* STATUS */}
-      <td className="px-6 py-4 text-center">
+      {/* <td className="px-6 py-4 text-center">
         <span
           className={`px-3 py-1 rounded-full text-xs font-semibold ${
             cat.is_active
@@ -167,31 +167,33 @@ const AllCategories = () => {
         >
           {cat.is_active ? "Active" : "Inactive"}
         </span>
-      </td>
+      </td> */}
 
       {/* ACTIONS */}
       <td className="px-6 py-4 text-center">
-        <button
-          onClick={() => setEditCategory(cat)}
-          className="mr-2 px-3 py-1 border border-blue-500 text-blue-600 rounded-full text-xs hover:bg-blue-50"
-        >
-          Edit
-        </button>
+  <div className="flex justify-center gap-2">
+    <button
+      onClick={() => setEditCategory(cat)}
+      className="px-3 py-1 text-xs font-medium rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition"
+    >
+      Edit
+    </button>
 
-        <button
-          onClick={() => handleDelete(cat.id)}
-          className="px-3 py-1 border border-red-500 text-red-600 rounded-full text-xs hover:bg-red-50"
-        >
-          Delete
-        </button>
-      </td>
+    <button
+      onClick={() => handleDelete(cat.id)}
+      className="px-3 py-1 text-xs font-medium rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition"
+    >
+      Delete
+    </button>
+  </div>
+</td>
     </tr>
   ))}
 
   {filteredCategories.length === 0 && (
     <tr>
-      <td colSpan={7} className="text-center py-6 text-gray-500">
-        No categories found
+<td colSpan={4} className="text-center py-6 text-gray-500">
+          No categories found
       </td>
     </tr>
   )}

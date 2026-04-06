@@ -69,7 +69,7 @@ export const approveCustomer = async (
 
     const payload = {
       is_approved: isApproved,
-      assigned_zone: assigned_zone, // ✅ NEW
+      assigned_zone: assigned_zone, 
     };
 
     const response = await axiosInstance.patch(url, payload, {

@@ -140,10 +140,10 @@ const Sidebar = () => {
           <Bell size={18} />
           Notifications
         </NavLink>
-        <NavLink to="/profile" className={linkClass}>
+        {/* <NavLink to="/profile" className={linkClass}>
           <Settings size={18} />
           Profile
-        </NavLink>
+        </NavLink> */}
       </div>
     </aside>
   );
