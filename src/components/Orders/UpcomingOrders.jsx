@@ -5,129 +5,181 @@ import { useNavigate } from "react-router-dom";
 export default function UpcomingOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+
+  const [page, setPage] = useState(1);
+  const [next, setNext] = useState(null);
+  const [previous, setPrevious] = useState(null);
+  const [count, setCount] = useState(0);
 
   const navigate = useNavigate();
+  const pageSize = 10;
 
   useEffect(() => {
-    getOrders();
-  }, []);
+    getOrders(page);
+  }, [page]);
 
-  const getOrders = async () => {
+  const getOrders = async (pageNumber) => {
     try {
       setLoading(true);
-      const data = await fetchUpcomingOrders();
-      setOrders(data.results);
+      const data = await fetchUpcomingOrders(pageNumber);
+
+      setOrders(data.results || []);
+      setNext(data.next);
+      setPrevious(data.previous);
+      setCount(data.count);
     } catch (err) {
       console.error(err);
-      setError("Failed to load orders");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleView = (orderId) => {
-    navigate(`/upcoming-orders/${orderId}`);
+  const statusColor = (status) => {
+    if (status === "paid") return "bg-green-500";
+    if (status === "pending") return "bg-yellow-500";
+    return "bg-gray-400";
   };
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold text-indigo-600">
-          Upcoming Orders
-        </h2>
+    <div className="p-8 bg-[#f8fafc] min-h-screen">
+      {/* HEADER */}
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-800">
+            Upcoming Orders
+          </h1>
+          <p className="text-sm text-gray-500">Track and manage orders</p>
+        </div>
 
         <input
-          type="text"
-          placeholder="Search Here"
-          className="px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          placeholder="Search..."
+          className="px-4 py-2 bg-white border rounded-lg text-sm shadow-sm focus:ring-2 focus:ring-indigo-400 outline-none"
         />
       </div>
 
-      {/* Filters */}
-      <div className="bg-white p-4 rounded-xl shadow-sm mb-6">
-        <div className="flex items-center gap-6">
-          <span className="text-sm font-medium text-indigo-600">Filters</span>
-
-          <select className="filter-select">
-            <option>All Categories</option>
-          </select>
-
-          <select className="filter-select">
-            <option>All Locations</option>
-          </select>
-
-          <select className="filter-select">
-            <option>All Time</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden pl-7">
+      {/* TABLE */}
+      <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-6 text-center text-gray-500">Loading orders...</div>
-        ) : error ? (
-          <div className="p-6 text-center text-red-500">{error}</div>
+        ) : orders.length === 0 ? (
+          <div className="p-6 text-center text-gray-500">No orders found</div>
         ) : (
-          <table className="w-full text-sm table-fixed border-separate border-spacing-y-4">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr>
-                <th className="th text-left">Sl No</th>
-                <th className="th text-left">Order Id</th>
-                <th className="th text-left">Customer</th>
-                <th className="th text-left">Area</th>
-                <th className="th text-left">Delivery Date</th>
-                <th className="th text-left">Status</th>
-                <th className="th text-center">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-gray-100">
-              {orders.map((order, index) => (
-                <tr
-                  key={order.order_id}
-                  className="hover:bg-indigo-50/40 transition"
-                >
-                  <td className="td">
-                    {(index + 1).toString().padStart(2, "0")}
-                  </td>
-                  <td className="td">#{order.order_id}</td>
-                  <td className="td">{order.customer_name}</td>
-                  <td className="td">{order.area}</td>
-                  <td className="td">
-                    {new Date(order.delivery_date).toLocaleDateString()}
-                  </td>
-                  <td className="td">
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-600">
-                      {order.status}
-                    </span>
-                  </td>
-                  <td className="td text-center">
-                    <button
-                      onClick={() => handleView(order.order_id)}
-                      className="px-4 py-1.5 text-indigo-600 border border-indigo-300 rounded-full text-xs font-medium hover:bg-indigo-100 transition"
-                    >
-                      View
-                    </button>
-                  </td>
+          <>
+            <table className="w-full text-sm">
+              {/* HEADER */}
+              <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <tr>
+                  <th className="px-6 py-4 text-left">#</th>
+                  <th className="px-6 py-4 text-left">Customer</th>
+                  <th className="px-6 py-4 text-left">Phone</th>
+                  <th className="px-6 py-4 text-left">Area</th>
+                  <th className="px-6 py-4 text-left">Date</th>
+                  <th className="px-6 py-4 text-left">Amount</th>
+                  <th className="px-6 py-4 text-left">Status</th>
+                  <th className="px-6 py-4 text-center">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
 
-        {/* Pagination UI */}
-        <div className="flex justify-center items-center gap-2 p-4 text-sm text-gray-500">
-          <button className="hover:text-indigo-600">‹ Previous</button>
-          <button className="w-7 h-7 flex items-center justify-center rounded bg-indigo-500 text-white">
-            1
-          </button>
-          <button className="hover:text-indigo-600">2</button>
-          <button className="hover:text-indigo-600">3</button>
-          <button className="hover:text-indigo-600">Next ›</button>
-        </div>
+              {/* BODY */}
+    <tbody>
+  {orders.map((order, index) => (
+    <tr
+      key={order.id}
+      className="hover:bg-gray-50 transition"
+      style={{ borderSpacing: "0 10px" }}
+    >
+                    {/* SERIAL */}
+                    <td className="px-6 py-4 font-medium text-gray-700">
+                      {(page - 1) * pageSize + index + 1}
+                    </td>
+
+                    {/* CUSTOMER */}
+                    <td className="px-6 py-4 flex items-center gap-3">
+                      <img
+                        src={order.can_image}
+                        className="w-9 h-9 rounded-lg object-cover"
+                      />
+                      <div>
+                        <p className="font-medium text-gray-800">
+                          {order.user_name}
+                        </p>
+                        <p className="text-xs text-gray-400">#{order.id}</p>
+                      </div>
+                    </td>
+
+                    {/* PHONE */}
+                    <td className="px-6 py-4 text-gray-600">
+                      {order.phone_number}
+                    </td>
+
+                    {/* AREA */}
+                    <td className="px-6 py-4 text-gray-600">
+                      {order.zone?.name || "-"}
+                    </td>
+
+                    {/* DATE */}
+                    <td className="px-6 py-4 text-gray-500">
+                      {new Date(order.created_at).toLocaleDateString()}
+                    </td>
+
+                    {/* AMOUNT */}
+                    <td className="px-6 py-4 font-semibold text-gray-800">
+                      ₹{order.total_amount}
+                    </td>
+
+                    {/* STATUS */}
+                    <td className="px-6 py-4">
+                      <span
+                        className={`px-3 py-1 text-xs rounded-full font-medium ${
+                          order.status === "paid"
+                            ? "bg-green-100 text-green-600"
+                            : "bg-orange-100 text-orange-600"
+                        }`}
+                      >
+                        {order.status}
+                      </span>
+                    </td>
+
+                    {/* ACTION */}
+                    <td className="px-6 py-4 text-center">
+                      <button
+                        onClick={() => navigate(`/upcoming-orders/${order.id}`)}
+                        className="px-4 py-1.5 text-sm bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition"
+                      >
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {/* PAGINATION */}
+           <div className="flex justify-center items-center px-6 py-4">
+  <div className="flex items-center gap-2">
+    <button
+      disabled={!previous}
+      onClick={() => setPage((p) => p - 1)}
+      className="px-3 py-1 rounded border text-sm disabled:opacity-40"
+    >
+      Prev
+    </button>
+
+    <span className="px-3 py-1 bg-indigo-500 text-white rounded text-sm">
+      {page}
+    </span>
+
+    <button
+      disabled={!next}
+      onClick={() => setPage((p) => p + 1)}
+      className="px-3 py-1 rounded border text-sm disabled:opacity-40"
+    >
+      Next
+    </button>
+  </div>
+</div>
+          </>
+        )}
       </div>
     </div>
   );

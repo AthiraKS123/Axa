@@ -23,6 +23,7 @@ import Addons from "./components/Store/Addons";
 import AllWatercans from "./components/Store/AllWatercans";
 import Map from "./components/Map/Map";
 import AllZones from "./components/Map/AllZones";
+import OrderDetails from "./components/Orders/OrderDetails";
 
 function App() {
   return (
@@ -50,6 +51,7 @@ function App() {
         <Route path="/customers/approved" element={<ApprovedCustomers />} />
         <Route path="/customers/rejected" element={<RejectedCustomers />} />
         <Route path="/orders/upcoming" element={<UpcomingOrders />} />
+        <Route path="/upcoming-orders/:id" element={<OrderDetails />} />
         <Route
           path="/upcoming-orders/:orderId"
           element={<ViewUpcomingOrders />}
