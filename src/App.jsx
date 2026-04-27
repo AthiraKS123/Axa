@@ -24,6 +24,10 @@ import AllWatercans from "./components/Store/AllWatercans";
 import Map from "./components/Map/Map";
 import AllZones from "./components/Map/AllZones";
 import OrderDetails from "./components/Orders/OrderDetails";
+import Zone from "./components/Orders/Zone";
+import ZoneView from "./components/Orders/ZoneView";
+import PrivacyPolicy from "./components/PrivacyPolicy";
+import LeaveManagement from "./components/Reports/LeaveManagement";
 
 function App() {
   return (
@@ -56,6 +60,8 @@ function App() {
           path="/upcoming-orders/:orderId"
           element={<ViewUpcomingOrders />}
         />
+        <Route path="/orders/zones" element={<Zone />} />
+<Route path="/orders/zones/:id" element={<ZoneView />} />
         {/* 
         <Route path="/add-product" element={<AllProducts/>}/>
         <Route path="/products" element={<ViewProductModal />} /> */}
@@ -64,6 +70,8 @@ function App() {
         <Route path="/add-category" element={<AddCategory />} />
         <Route path="/addons" element={<Addons />} />
         <Route path="/watercan" element={<AllWatercans />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/reports/leave-management" element={<LeaveManagement/>} />
 {/* <Route path="/watercan/create" element={<CreateWatercan />} /> */}
 
         {/* <Route path="/customers/pending" element={<PendingCustomers />} />

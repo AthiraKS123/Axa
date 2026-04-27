@@ -39,20 +39,21 @@ const AllDrivers = () => {
   // ✅ Toggle Status
   const toggleStatus = async (driverId, currentStatus) => {
     try {
-      const newStatus = !currentStatus;
+      const res = await updateDriverStatus(driverId, !currentStatus);
 
-      await updateDriverStatus(driverId, newStatus);
-
+      // ✅ Use backend truth
       setDrivers((prev) =>
         prev.map((driver) =>
-          driver.id === driverId ? { ...driver, is_active: newStatus } : driver,
+          driver.id === driverId
+            ? { ...driver, is_active: res.is_active }
+            : driver,
         ),
       );
 
       Swal.fire({
         icon: "success",
         title: "Updated",
-        text: `Driver ${newStatus ? "enabled" : "disabled"} successfully`,
+        text: res.message,
         timer: 1200,
         showConfirmButton: false,
       });
@@ -60,7 +61,7 @@ const AllDrivers = () => {
       Swal.fire({
         icon: "error",
         title: "Error",
-        text: "Failed to update driver status",
+        text: err.response?.data?.error || "Failed to update",
       });
     }
   };
@@ -75,6 +76,7 @@ const AllDrivers = () => {
         }
 
         const data = await fetchAllDrivers(page, debouncedSearch);
+        console.log("API RESPONSE:", data.results);
 
         setDrivers(data.results || []);
         setTotalCount(data.count || 0);
@@ -179,25 +181,22 @@ const AllDrivers = () => {
     getSortedRowModel: getSortedRowModel(),
   });
 
-
-
   if (error) {
     return <div className="text-red-500 text-center mt-10">{error}</div>;
   }
 
-
   if (loading) {
-  return (
-    <div className="flex items-center justify-center h-[70vh]">
-      <div className="flex items-center gap-3 bg-white px-6 py-4 rounded-xl shadow">
-        <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-        <span className="text-sm font-medium text-gray-600">
-          Loading drivers...
-        </span>
+    return (
+      <div className="flex items-center justify-center h-[70vh]">
+        <div className="flex items-center gap-3 bg-white px-6 py-4 rounded-xl shadow">
+          <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+          <span className="text-sm font-medium text-gray-600">
+            Loading drivers...
+          </span>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
   return (
     <div className="p-6">
       {/* Header */}
@@ -226,16 +225,16 @@ const AllDrivers = () => {
       </div>
 
       {/* Table */}
-<div className="bg-white rounded-3xl shadow-sm p-4 relative">   
-  {isFetching && (
-  <div className="absolute inset-0 bg-white/60 flex items-center justify-center z-10 rounded-3xl">
-    <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow">
-      <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-      <span className="text-xs text-gray-600">Updating...</span>
-    </div>
-  </div>
-)}
-       <table className="min-w-full border-separate border-spacing-y-2">
+      <div className="bg-white rounded-3xl shadow-sm p-4 relative">
+        {isFetching && (
+          <div className="absolute inset-0 bg-white/60 flex items-center justify-center z-10 rounded-3xl">
+            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow">
+              <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+              <span className="text-xs text-gray-600">Updating...</span>
+            </div>
+          </div>
+        )}
+        <table className="min-w-full border-separate border-spacing-y-2">
           {/* HEADER */}
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -291,27 +290,27 @@ const AllDrivers = () => {
         </table>
 
         {/* PAGINATION */}
-        <div className="flex justify-between items-center mt-6 px-2">
-          <button
-            onClick={() => setPage((prev) => prev - 1)}
-            disabled={!prevPage}
-            className="px-4 py-1.5 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 disabled:opacity-40"
-          >
-            ← Prev
-          </button>
+      <div className="flex justify-center items-center mt-6 gap-4">
+  <button
+    onClick={() => setPage((prev) => prev - 1)}
+    disabled={!prevPage}
+    className="px-4 py-1.5 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 disabled:opacity-40"
+  >
+    ← Prev
+  </button>
 
-          <span className="text-sm text-gray-500">
-            Page {page} of {Math.ceil(totalCount / 10)}
-          </span>
+  <span className="text-sm text-gray-500">
+    Page {page}
+  </span>
 
-          <button
-            onClick={() => setPage((prev) => prev + 1)}
-            disabled={!nextPage}
-            className="px-4 py-1.5 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 disabled:opacity-40"
-          >
-            Next →
-          </button>
-        </div>
+  <button
+    onClick={() => setPage((prev) => prev + 1)}
+    disabled={!nextPage}
+    className="px-4 py-1.5 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 disabled:opacity-40"
+  >
+    Next →
+  </button>
+</div>
       </div>
       {selectedDriver && (
         <DriverDetailsModal

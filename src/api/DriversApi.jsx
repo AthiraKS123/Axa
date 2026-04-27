@@ -1,10 +1,21 @@
 import axiosInstance from "./axiosInstance";
 
 
-// export const fetchAllDrivers = async (page = 1) => {
-//   const response = await axiosInstance.get(`/admin/drivers/?page=${page}`);
+
+// export const fetchAllDrivers = async (page = 1, search = "") => {
+//   const response = await axiosInstance.get(
+//     `/admin/drivers/?page=${page}&search=${search}`
+//   );
 //   return response.data;
 // };
+
+
+
+
+
+// Create a new driver
+
+
 
 export const fetchAllDrivers = async (page = 1, search = "") => {
   const response = await axiosInstance.get(
@@ -13,8 +24,6 @@ export const fetchAllDrivers = async (page = 1, search = "") => {
   return response.data;
 };
 
-
-// Create a new driver
 export const createDriver = async (formData) => {
   try {
     const response = await axiosInstance.post(

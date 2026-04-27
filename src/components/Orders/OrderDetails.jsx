@@ -20,11 +20,25 @@ export default function OrderDetails() {
     );
   }
 
-  const statusStyles = {
-    paid: "bg-green-500",
-    pending: "bg-yellow-500",
-    cancelled: "bg-red-500",
+  // ✅ Better status styling
+  const getStatusStyle = (status) => {
+    switch (status) {
+      case "paid":
+        return "bg-green-500";
+      case "pending":
+        return "bg-yellow-500";
+      case "cancelled":
+        return "bg-red-500";
+      default:
+        return "bg-gray-400";
+    }
   };
+
+  // ✅ Calculate items total
+  const itemsTotal = order.items?.reduce(
+    (acc, item) => acc + item.price * item.quantity,
+    0
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -37,6 +51,15 @@ export default function OrderDetails() {
           <p className="text-sm text-gray-500">
             {new Date(order.created_at).toLocaleString()}
           </p>
+
+          {/* ✅ Can Image */}
+          {order.can_image && (
+            <img
+              src={order.can_image}
+              alt="can"
+              className="w-20 h-20 rounded-xl object-cover mt-3"
+            />
+          )}
         </div>
 
         <button
@@ -51,7 +74,7 @@ export default function OrderDetails() {
       <div className="grid lg:grid-cols-3 gap-6">
         {/* LEFT SIDE */}
         <div className="lg:col-span-2 space-y-6">
-          {/* CUSTOMER CARD */}
+          {/* CUSTOMER */}
           <div className="bg-white rounded-2xl shadow p-5">
             <h2 className="text-gray-500 text-sm mb-2">Customer</h2>
             <p className="text-xl font-semibold">{order.user_name}</p>
@@ -63,7 +86,7 @@ export default function OrderDetails() {
             <h2 className="text-gray-500 text-sm mb-4">Items</h2>
 
             <div className="space-y-4">
-              {order.items.map((item) => (
+              {order.items?.map((item) => (
                 <div
                   key={item.id}
                   className="flex justify-between items-center border-b pb-3"
@@ -71,6 +94,7 @@ export default function OrderDetails() {
                   <div className="flex items-center gap-4">
                     <img
                       src={item.image}
+                      alt={item.can_name}
                       className="w-16 h-16 rounded-xl object-cover"
                     />
                     <div>
@@ -81,8 +105,9 @@ export default function OrderDetails() {
                     </div>
                   </div>
 
+                  {/* ✅ Correct total price */}
                   <p className="font-semibold text-gray-700">
-                    ₹{item.price}
+                    ₹{item.price * item.quantity}
                   </p>
                 </div>
               ))}
@@ -90,7 +115,7 @@ export default function OrderDetails() {
           </div>
 
           {/* ADDONS */}
-          {order.addons.length > 0 && (
+          {order.addons?.length > 0 && (
             <div className="bg-white rounded-2xl shadow p-5">
               <h2 className="text-gray-500 text-sm mb-4">Add-ons</h2>
 
@@ -102,6 +127,7 @@ export default function OrderDetails() {
                   <div className="flex gap-4 items-center">
                     <img
                       src={addon.image}
+                      alt={addon.name}
                       className="w-14 h-14 rounded-lg"
                     />
                     <div>
@@ -112,7 +138,9 @@ export default function OrderDetails() {
                     </div>
                   </div>
 
-                  <p className="font-medium">₹{addon.price}</p>
+                  <p className="font-medium">
+                    ₹{addon.price * addon.quantity}
+                  </p>
                 </div>
               ))}
             </div>
@@ -121,7 +149,9 @@ export default function OrderDetails() {
           {/* MAP */}
           <div className="bg-white rounded-2xl shadow overflow-hidden">
             <div className="p-5">
-              <h2 className="text-gray-500 text-sm mb-3">Delivery Location</h2>
+              <h2 className="text-gray-500 text-sm mb-3">
+                Delivery Location
+              </h2>
             </div>
 
             {order.latitude && order.longitude ? (
@@ -136,27 +166,56 @@ export default function OrderDetails() {
                 Location not available
               </div>
             )}
+
+            {/* ✅ Address */}
+            <div className="p-5 text-sm text-gray-600">
+              <p className="font-medium">Address:</p>
+              <p>{order.address}</p>
+            </div>
           </div>
         </div>
 
         {/* RIGHT SIDE */}
         <div className="space-y-6">
-          {/* STATUS CARD */}
+          {/* STATUS */}
           <div className="bg-white rounded-2xl shadow p-5">
             <h2 className="text-gray-500 text-sm mb-3">Status</h2>
 
             <span
-              className={`text-white px-3 py-1 rounded-full text-xs ${
-                statusStyles[order.status] || "bg-gray-400"
-              }`}
+              className={`text-white px-3 py-1 rounded-full text-xs ${getStatusStyle(
+                order.status
+              )}`}
             >
               {order.status}
             </span>
 
             <div className="mt-4 text-sm text-gray-600 space-y-1">
-              <p>Scheduled: {order.scheduled_date || "-"}</p>
-              <p>Delivered: {order.delivered_at || "-"}</p>
+              <p>
+                Scheduled:{" "}
+                {order.scheduled_date
+                  ? new Date(order.scheduled_date).toLocaleDateString()
+                  : "-"}
+              </p>
+
+              <p>
+                Delivered:{" "}
+                {order.delivered_at
+                  ? new Date(order.delivered_at).toLocaleString()
+                  : "-"}
+              </p>
             </div>
+
+            {/* ✅ Booking Type */}
+            <div className="mt-3">
+              <span className="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-xs">
+                {order.booking_type}
+              </span>
+            </div>
+
+            {/* ✅ Driver */}
+            <p className="mt-3 text-sm text-gray-600">
+              Driver: {order.driver ? order.driver : "Not Assigned"}
+            </p>
           </div>
 
           {/* PAYMENT */}
@@ -164,6 +223,12 @@ export default function OrderDetails() {
             <h2 className="text-gray-500 text-sm mb-4">Payment</h2>
 
             <div className="space-y-2 text-sm">
+              {/* ✅ Items total */}
+              <div className="flex justify-between">
+                <span>Items Total</span>
+                <span>₹{itemsTotal}</span>
+              </div>
+
               <div className="flex justify-between">
                 <span>Delivery</span>
                 <span>₹{order.delivery_charge}</span>
@@ -196,6 +261,7 @@ export default function OrderDetails() {
             <p>Booking: {order.booking_type}</p>
             <p>Quantity: {order.quantity}</p>
             <p>User ID: {order.user}</p>
+            <p>Zone: {order.zone}</p>
           </div>
         </div>
       </div>

@@ -13,3 +13,25 @@ export const fetchOrderDetails = async (orderId) => {
   const response = await axiosInstance.get(`/admin/orders/${orderId}/`);
   return response.data;
 };
+
+// fetch all zones
+export const fetchZones = async () => {
+  const response = await axiosInstance.get(`/admin/zone/`);
+  return response.data;
+};
+
+// fetch zone orders by zoneId
+export const fetchZoneOrders = async (zoneId) => {
+  const response = await axiosInstance.get(
+    `/zones/${zoneId}/orders/locations/`
+  );
+  return response.data;
+};
+
+export const updateOrderStatus = async (id, payload) => {
+  const response = await axiosInstance.patch(
+    `/admin/orders/${id}/status/`,
+    payload
+  );
+  return response.data;
+};

@@ -46,12 +46,16 @@ const Sidebar = () => {
             <ShoppingBag size={18} />
             Completed Orders
           </NavLink>
+          <NavLink to="/orders/zones" className={linkClass}>
+  <ShoppingBag size={18} />
+  Zones
+</NavLink>
         </div>
 
         {/* Store*/}
         <div className="mt-4">
           <p className="px-4 text-xs text-gray-400 uppercase mb-1">Store</p>
-           <NavLink to="/add-category" className={linkClass}>
+          <NavLink to="/add-category" className={linkClass}>
             <FolderPlus size={18} />
             Add Category
           </NavLink>
@@ -59,7 +63,7 @@ const Sidebar = () => {
             <PackagePlus size={18} />
             Add Product
           </NavLink>
-         
+
           <NavLink to="/addons" className={linkClass}>
             <PackagePlus size={18} />
             Addons
@@ -104,30 +108,31 @@ const Sidebar = () => {
             </NavLink>
           </div>
         </div>
-       {/* Map Section */}
-<div className="mt-4">
-  <p className="px-4 text-xs text-gray-400 uppercase mb-1">Map</p>
+        {/* Map Section */}
+        <div className="mt-4">
+          <p className="px-4 text-xs text-gray-400 uppercase mb-1">Map</p>
 
-  <div className="ml-4 space-y-1">
-    <NavLink to="/map" className={linkClass}>
-      <MapIcon size={18} />
-      Create Zone
-    </NavLink>
+          <div className="ml-4 space-y-1">
+            <NavLink to="/map" className={linkClass}>
+              <MapIcon size={18} />
+              Create Zone
+            </NavLink>
 
-    <NavLink to="/zones" className={linkClass}>
-      <MapIcon size={18} />
-      All Zones
-    </NavLink>
-  </div>
-</div>
+            <NavLink to="/zones" className={linkClass}>
+              <MapIcon size={18} />
+              All Zones
+            </NavLink>
+          </div>
+        </div>
 
         {/* Reports */}
         <div className="mt-4">
           <p className="px-4 text-xs text-gray-400 uppercase mb-1">Reports</p>
-          <NavLink to="/reports/attendance" className={linkClass}>
-            <BarChart2 size={18} />
-            Attendance Reports
-          </NavLink>
+          
+  <NavLink to="/reports/leave-management" className={linkClass}>
+    <BarChart2 size={18} />
+    Leave Management
+  </NavLink>
           <NavLink to="/reports/transactions" className={linkClass}>
             <BarChart2 size={18} />
             Transactions Report
@@ -150,6 +155,9 @@ const Sidebar = () => {
 };
 
 export default Sidebar;
+
+
+
 
 
 

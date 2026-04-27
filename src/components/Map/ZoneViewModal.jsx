@@ -2,6 +2,7 @@ import React from "react";
 import {
   GoogleMap,
   Polygon,
+  useJsApiLoader,
 } from "@react-google-maps/api";
 
 const containerStyle = {
@@ -10,7 +11,20 @@ const containerStyle = {
 };
 
 const ZoneViewModal = ({ zone, onClose }) => {
+  const { isLoaded } = useJsApiLoader({
+    googleMapsApiKey: "AIzaSyDDNfCA7XMRtecEX2gOXN9f7qjWGWcAUBY", // 🔥 replace this
+  });
+
   if (!zone) return null;
+
+  // ✅ Wait until Google Maps is loaded
+  if (!isLoaded) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-black/50 text-white">
+        Loading map...
+      </div>
+    );
+  }
 
   const center = zone.coordinates[0];
 
@@ -26,9 +40,7 @@ const ZoneViewModal = ({ zone, onClose }) => {
       <div className="relative bg-white rounded-2xl w-full max-w-2xl p-5 shadow-xl">
         {/* Header */}
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold">
-            {zone.name}
-          </h2>
+          <h2 className="text-lg font-semibold">{zone.name}</h2>
 
           <button
             onClick={onClose}
@@ -38,7 +50,7 @@ const ZoneViewModal = ({ zone, onClose }) => {
           </button>
         </div>
 
-        {/* ✅ Map WITHOUT LoadScript */}
+        {/* ✅ Map (safe now) */}
         <GoogleMap
           mapContainerStyle={containerStyle}
           center={center}
@@ -57,8 +69,7 @@ const ZoneViewModal = ({ zone, onClose }) => {
 
         {/* Footer */}
         <div className="mt-4 text-sm text-gray-500">
-          Created:{" "}
-          {new Date(zone.created_at).toLocaleString()}
+          Created: {new Date(zone.created_at).toLocaleString()}
         </div>
       </div>
     </div>

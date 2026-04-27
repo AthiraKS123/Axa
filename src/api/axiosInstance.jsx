@@ -86,7 +86,8 @@ import axios from "axios";
 
 const axiosInstance = axios.create({
   // baseURL: "https://axas.archanastones.in/api",
-  baseURL: "http://192.168.1.87:8002/api",
+  // baseURL: "http://192.168.1.44:8000/api",
+  baseURL: "http://192.168.1.87:8005/api",
 
 });
 

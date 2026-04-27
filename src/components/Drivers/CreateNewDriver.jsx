@@ -113,58 +113,84 @@ export default function CreateNewDriver() {
     setDocuments((prev) => ({ ...prev, [key]: null }));
   };
 
-  // 🔹 Validation
-  const validate = () => {
-    const newErrors = {};
+const validate = () => {
+  const newErrors = {};
 
-    if (!driverDetails.full_name.trim())
-      newErrors.full_name = "Name is required";
-    else if (!/^[A-Za-z\s]+$/.test(driverDetails.full_name))
-      newErrors.full_name = "Only letters allowed";
+  // NAME
+  if (!driverDetails.full_name.trim()) {
+    newErrors.full_name = "Name is required";
+  }
 
-    if (!/^\d{10}$/.test(driverDetails.phone_number))
-      newErrors.phone_number = "Enter valid 10 digit phone";
+  // PHONE
+  if (!driverDetails.phone_number.trim()) {
+    newErrors.phone_number = "Phone is required";
+  } else if (driverDetails.phone_number.length !== 10) {
+    newErrors.phone_number = "Enter 10 digit number";
+  }
 
-    if (!/^\S+@\S+\.\S+$/.test(driverDetails.email))
-      newErrors.email = "Invalid email";
+  // EMAIL
+  if (!driverDetails.email.trim()) {
+    newErrors.email = "Email is required";
+  } else if (!driverDetails.email.includes("@")) {
+    newErrors.email = "Invalid email";
+  }
 
-    if (!driverDetails.driving_licence_number)
-      newErrors.driving_licence_number = "Required";
+  // LICENSE
+  if (!driverDetails.driving_licence_number.trim()) {
+    newErrors.driving_licence_number = "Required";
+  }
 
-    if (!driverDetails.permanent_address)
-      newErrors.permanent_address = "Required";
+  // ADDRESS
+  if (!driverDetails.permanent_address.trim()) {
+    newErrors.permanent_address = "Required";
+  }
 
-    if (!driverDetails.area) newErrors.area = "Required";
+  // AREA
+  if (!driverDetails.area.trim()) {
+    newErrors.area = "Required";
+  }
 
-    if (!driverDetails.vehicle_number)
-      newErrors.vehicle_number = "Required";
+  // VEHICLE
+  if (!driverDetails.vehicle_number.trim()) {
+    newErrors.vehicle_number = "Required";
+  }
 
-    if (!driverDetails.vehicle_model)
-      newErrors.vehicle_model = "Required";
+  if (!driverDetails.vehicle_model.trim()) {
+    newErrors.vehicle_model = "Required";
+  }
 
-    if (!driverDetails.vehicle_owner)
-      newErrors.vehicle_owner = "Required";
+  if (!driverDetails.vehicle_owner.trim()) {
+    newErrors.vehicle_owner = "Required";
+  }
 
-    if (!/^\d+$/.test(driverDetails.account_number))
-      newErrors.account_number = "Numbers only";
+  // BANK
+  if (!driverDetails.account_number.trim()) {
+    newErrors.account_number = "Required";
+  }
 
-    if (!driverDetails.bank_name) newErrors.bank_name = "Required";
+  if (!driverDetails.bank_name.trim()) {
+    newErrors.bank_name = "Required";
+  }
 
-    if (!driverDetails.branch_name) newErrors.branch_name = "Required";
+  if (!driverDetails.branch_name.trim()) {
+    newErrors.branch_name = "Required";
+  }
 
-    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(driverDetails.ifsc_code))
-      newErrors.ifsc_code = "Invalid IFSC";
+  if (!driverDetails.ifsc_code.trim()) {
+    newErrors.ifsc_code = "Required";
+  }
 
-    if (!isEdit) {
-      if (!documents.profile) newErrors.profile = "Required";
-      if (!documents.license) newErrors.license = "Required";
-      if (!documents.adhar) newErrors.adhar = "Required";
-      if (!documents.rc) newErrors.rc = "Required";
-    }
+  // DOCUMENTS (only for create)
+  if (!isEdit) {
+    if (!documents.profile) newErrors.profile = "Required";
+    if (!documents.license) newErrors.license = "Required";
+    if (!documents.adhar) newErrors.adhar = "Required";
+    if (!documents.rc) newErrors.rc = "Required";
+  }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  setErrors(newErrors);
+  return Object.keys(newErrors).length === 0;
+};
 
   // 🔹 Submit
   const handleSubmit = async (e) => {

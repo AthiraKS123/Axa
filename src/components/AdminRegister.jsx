@@ -36,21 +36,77 @@ export default function AdminRegister() {
     setErrors({ ...errors, [name]: "" });
   };
 
-  const validate = () => {
-    const newErrors = {};
+ const validate = () => {
+  const newErrors = {};
 
-    if (!formData.first_name.trim()) newErrors.first_name = "Required";
-    if (!formData.last_name.trim()) newErrors.last_name = "Required";
-    if (!formData.email.trim()) newErrors.email = "Required";
-    if (!formData.username.trim()) newErrors.username = "Required";
-    if (!formData.password.trim()) newErrors.password = "Required";
-    if (!formData.phone_number.trim()) newErrors.phone_number = "Required";
-    if (!formData.admin_role.trim()) newErrors.admin_role = "Required";
-    if (!formData.address.trim()) newErrors.address = "Required";
+  // FIRST NAME
+  if (!formData.first_name.trim()) {
+    newErrors.first_name = "First name is required";
+  } else if (formData.first_name.length < 2) {
+    newErrors.first_name = "Minimum 2 characters required";
+  }
 
-    return newErrors;
-  };
+  // LAST NAME
+  if (!formData.last_name.trim()) {
+    newErrors.last_name = "Last name is required";
+  }
 
+  // EMAIL
+  if (!formData.email.trim()) {
+    newErrors.email = "Email is required";
+  } else if (
+    !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(formData.email)
+  ) {
+    newErrors.email = "Invalid email format";
+  }
+
+  // USERNAME
+  if (!formData.username.trim()) {
+    newErrors.username = "Username is required";
+  } else if (formData.username.length < 4) {
+    newErrors.username = "Minimum 4 characters required";
+  }
+if (!formData.password) {
+  newErrors.password = "Password is required";
+} else if (formData.password.length < 6) {
+  newErrors.password = "Password must be at least 6 characters";
+}
+
+  // PHONE NUMBER (India format)
+  if (!formData.phone_number.trim()) {
+    newErrors.phone_number = "Phone number is required";
+  } else if (!/^[6-9]\d{9}$/.test(formData.phone_number)) {
+    newErrors.phone_number = "Enter valid 10-digit Indian number";
+  }
+
+  // ROLE
+  if (!formData.admin_role) {
+    newErrors.admin_role = "Select a role";
+  }
+
+  // ADDRESS
+  if (!formData.address.trim()) {
+    newErrors.address = "Address is required";
+  } else if (formData.address.length < 10) {
+    newErrors.address = "Address too short";
+  }
+
+  // PROFILE IMAGE
+  if (formData.profile_image) {
+    const file = formData.profile_image;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/jpg"];
+    if (!allowedTypes.includes(file.type)) {
+      newErrors.profile_image = "Only JPG/PNG allowed";
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      newErrors.profile_image = "Max size is 2MB";
+    }
+  }
+
+  return newErrors;
+};
   const handleSubmit = async () => {
     const errs = validate();
     if (Object.keys(errs).length) {
@@ -217,6 +273,7 @@ export default function AdminRegister() {
                     onChange={handleChange}
                     className="text-sm"
                   />
+                  <p className="text-xs text-red-500">{errors.profile_image}</p>
                 </div>
               </div>
 
