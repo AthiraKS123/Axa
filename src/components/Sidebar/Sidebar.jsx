@@ -47,9 +47,9 @@ const Sidebar = () => {
             Completed Orders
           </NavLink>
           <NavLink to="/orders/zones" className={linkClass}>
-  <ShoppingBag size={18} />
-  Zones
-</NavLink>
+            <ShoppingBag size={18} />
+            Zones
+          </NavLink>
         </div>
 
         {/* Store*/}
@@ -128,11 +128,11 @@ const Sidebar = () => {
         {/* Reports */}
         <div className="mt-4">
           <p className="px-4 text-xs text-gray-400 uppercase mb-1">Reports</p>
-          
-  <NavLink to="/reports/leave-management" className={linkClass}>
-    <BarChart2 size={18} />
-    Leave Management
-  </NavLink>
+
+          <NavLink to="/reports/leave-management" className={linkClass}>
+            <BarChart2 size={18} />
+            Leave Management
+          </NavLink>
           <NavLink to="/reports/transactions" className={linkClass}>
             <BarChart2 size={18} />
             Transactions Report
@@ -155,12 +155,6 @@ const Sidebar = () => {
 };
 
 export default Sidebar;
-
-
-
-
-
-
 
 // import { NavLink } from "react-router-dom";
 // import { useState } from "react";

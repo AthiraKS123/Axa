@@ -18,8 +18,7 @@ const containerStyle = {
   height: "500px",
 };
 
-const center = { lat: 9.9312, lng: 76.2673 };
-
+const center = { lat: 10.77, lng: 76.65 };
 const areaColors = ["#FF0000", "#00FF00", "#0000FF", "#FFA500"];
 
 const Map = () => {

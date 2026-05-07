@@ -28,6 +28,9 @@ import Zone from "./components/Orders/Zone";
 import ZoneView from "./components/Orders/ZoneView";
 import PrivacyPolicy from "./components/PrivacyPolicy";
 import LeaveManagement from "./components/Reports/LeaveManagement";
+import CompletedOrders from "./components/Orders/CompletedOrders";
+import CompletedOrderDetails from "./components/Orders/CompletedOrderDetails";
+import TransactionsReport from "./components/Reports/TransactionsReport";
 
 function App() {
   return (
@@ -50,7 +53,7 @@ function App() {
         <Route path="/drivers/:id/edit" element={<CreateNewDriver />} />
         <Route path="/map" element={<Map />} />
         <Route path="/zones" element={<AllZones />} />
-        
+
         <Route path="/customers/pending" element={<PendingCustomers />} />
         <Route path="/customers/approved" element={<ApprovedCustomers />} />
         <Route path="/customers/rejected" element={<RejectedCustomers />} />
@@ -60,8 +63,13 @@ function App() {
           path="/upcoming-orders/:orderId"
           element={<ViewUpcomingOrders />}
         />
+        <Route
+          path="/orders/completed/:id"
+          element={<CompletedOrderDetails />}
+        />
+        <Route path="/orders/completed" element={<CompletedOrders />} />
         <Route path="/orders/zones" element={<Zone />} />
-<Route path="/orders/zones/:id" element={<ZoneView />} />
+        <Route path="/orders/zones/:id" element={<ZoneView />} />
         {/* 
         <Route path="/add-product" element={<AllProducts/>}/>
         <Route path="/products" element={<ViewProductModal />} /> */}
@@ -71,8 +79,9 @@ function App() {
         <Route path="/addons" element={<Addons />} />
         <Route path="/watercan" element={<AllWatercans />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-        <Route path="/reports/leave-management" element={<LeaveManagement/>} />
-{/* <Route path="/watercan/create" element={<CreateWatercan />} /> */}
+        <Route path="/reports/leave-management" element={<LeaveManagement />} />
+        <Route path="/reports/transactions" element={<TransactionsReport />} />
+        {/* <Route path="/watercan/create" element={<CreateWatercan />} /> */}
 
         {/* <Route path="/customers/pending" element={<PendingCustomers />} />
         <Route path="/customers/approved" element={<ApprovedCustomers />} /> */}

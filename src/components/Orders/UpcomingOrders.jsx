@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { fetchUpcomingOrders, updateOrderStatus } from "../../api/OrdersApi";
+import {
+  fetchUpcomingOrders,
+  fetchScheduledOrders,
+  fetchInstantOrders,
+  updateOrderStatus,
+} from "../../api/OrdersApi";
 import { useNavigate } from "react-router-dom";
 
 export default function UpcomingOrders() {
@@ -9,22 +14,18 @@ export default function UpcomingOrders() {
   const [page, setPage] = useState(1);
   const [next, setNext] = useState(null);
   const [previous, setPrevious] = useState(null);
-  const [count, setCount] = useState(0);
+
+  const [activeTab, setActiveTab] = useState("upcoming");
 
   const [updatingId, setUpdatingId] = useState(null);
   const [updatedId, setUpdatedId] = useState(null);
-
-  // ✅ FIX: controlled dropdown state per order
   const [selectedStatus, setSelectedStatus] = useState({});
 
   const navigate = useNavigate();
   const pageSize = 10;
 
-  useEffect(() => {
-    getOrders(page);
-  }, [page]);
-
-  const getOrders = async (pageNumber) => {
+  // 🔹 UPCOMING
+  const getUpcomingOrders = async (pageNumber) => {
     try {
       setLoading(true);
       const data = await fetchUpcomingOrders(pageNumber);
@@ -32,7 +33,6 @@ export default function UpcomingOrders() {
       setOrders(data.results || []);
       setNext(data.next);
       setPrevious(data.previous);
-      setCount(data.count);
     } catch (err) {
       console.error(err);
     } finally {
@@ -40,6 +40,50 @@ export default function UpcomingOrders() {
     }
   };
 
+  // 🔹 SCHEDULED
+  const getScheduledOrders = async (pageNumber) => {
+    try {
+      setLoading(true);
+      const data = await fetchScheduledOrders(pageNumber);
+
+      setOrders(data.results || []);
+      setNext(data.next);
+      setPrevious(data.previous);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 🔹 INSTANT
+  const getInstantOrders = async (pageNumber) => {
+    try {
+      setLoading(true);
+      const data = await fetchInstantOrders(pageNumber);
+
+      setOrders(data.results || []);
+      setNext(data.next);
+      setPrevious(data.previous);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 🔹 SWITCH API
+  useEffect(() => {
+    if (activeTab === "upcoming") {
+      getUpcomingOrders(page);
+    } else if (activeTab === "scheduled") {
+      getScheduledOrders(page);
+    } else if (activeTab === "instant") {
+      getInstantOrders(page);
+    }
+  }, [page, activeTab]);
+
+  // 🔹 STATUS UPDATE
   const handleStatusChange = async (orderId, newStatus) => {
     try {
       setUpdatingId(orderId);
@@ -47,13 +91,14 @@ export default function UpcomingOrders() {
       await updateOrderStatus(orderId, { status: newStatus });
 
       setOrders((prev) =>
-        prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o)),
+        prev.map((o) =>
+          o.id === orderId ? { ...o, status: newStatus } : o
+        )
       );
 
       setUpdatedId(orderId);
       setTimeout(() => setUpdatedId(null), 2000);
 
-      // ✅ IMPORTANT FIX: properly reset dropdown
       setSelectedStatus((prev) => {
         const copy = { ...prev };
         delete copy[orderId];
@@ -69,12 +114,14 @@ export default function UpcomingOrders() {
   return (
     <div className="p-8 bg-[#f8fafc] min-h-screen">
       {/* HEADER */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex justify-between items-center mb-4">
         <div>
           <h1 className="text-2xl font-semibold text-gray-800">
-            Upcoming Orders
+            Orders Management
           </h1>
-          <p className="text-sm text-gray-500">Track and manage orders</p>
+          <p className="text-sm text-gray-500">
+            Track and manage all orders
+          </p>
         </div>
 
         <input
@@ -83,20 +130,43 @@ export default function UpcomingOrders() {
         />
       </div>
 
-      {/* TABLE */}
+      {/* 🔹 TABS */}
+      <div className="flex gap-4 mb-6">
+        {["upcoming", "scheduled", "instant"].map((tab) => (
+          <button
+            key={tab}
+            onClick={() => {
+              setActiveTab(tab);
+              setPage(1);
+            }}
+            className={`px-4 py-2 rounded-lg text-sm capitalize ${
+              activeTab === tab
+                ? "bg-indigo-500 text-white"
+                : "bg-white border"
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      {/* 🔹 TABLE */}
       <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-6 text-center text-gray-500">Loading orders...</div>
+          <div className="p-6 text-center text-gray-500">
+            Loading orders...
+          </div>
         ) : orders.length === 0 ? (
-          <div className="p-6 text-center text-gray-500">No orders found</div>
+          <div className="p-6 text-center text-gray-500">
+            No orders found
+          </div>
         ) : (
           <>
-<table className="w-full text-sm border-separate border-spacing-0">           
-     <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
                 <tr>
                   <th className="px-6 py-4 text-left">#</th>
                   <th className="px-6 py-4 text-left">Customer</th>
-                  {/* <th className="px-6 py-4 text-left">Phone</th> */}
                   <th className="px-6 py-4 text-left">Area</th>
                   <th className="px-6 py-4 text-left">Date</th>
                   <th className="px-6 py-4 text-left">Amount</th>
@@ -107,10 +177,7 @@ export default function UpcomingOrders() {
 
               <tbody>
                 {orders.map((order, index) => (
-                  <tr
-                    key={order.id}
-                   className="hover:bg-gray-50 transition"
-                  >
+                  <tr key={order.id} className="hover:bg-gray-50">
                     {/* ID */}
                     <td className="px-6 py-4 font-medium text-gray-700">
                       {(page - 1) * pageSize + index + 1}
@@ -121,23 +188,34 @@ export default function UpcomingOrders() {
                       <img
                         src={order.can_image}
                         className="w-9 h-9 rounded-lg object-cover"
+                        alt=""
                       />
                       <div>
                         <p className="font-medium text-gray-800">
                           {order.user_name}
                         </p>
-                        <p className="text-xs text-gray-400">#{order.id}</p>
+                        <p className="text-xs text-gray-400">
+                          #{order.id}
+                        </p>
+
+                        {/* TAGS */}
+                        {order.booking_type === "scheduled" && (
+                          <span className="text-xs bg-purple-100 text-purple-600 px-2 py-0.5 rounded">
+                            Scheduled
+                          </span>
+                        )}
+
+                        {order.booking_type === "instant" && (
+                          <span className="text-xs bg-yellow-100 text-yellow-600 px-2 py-0.5 rounded ml-1">
+                            Instant
+                          </span>
+                        )}
                       </div>
                     </td>
 
-                    {/* PHONE */}
-                    {/* <td className="px-6 py-4 text-gray-600">
-                      {order.phone_number}
-                    </td> */}
-
                     {/* AREA */}
                     <td className="px-6 py-4 text-gray-600">
-                      {order.zone?.name || "-"}
+                      {order.zone?.name || order.address || "-"}
                     </td>
 
                     {/* DATE */}
@@ -151,74 +229,61 @@ export default function UpcomingOrders() {
                     </td>
 
                     {/* STATUS */}
-  <td className="px-6 py-4">
-  <div className="flex items-center gap-3">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`px-3 py-1 text-xs rounded-full font-medium capitalize ${
+                            order.status === "delivered"
+                              ? "bg-green-100 text-green-600"
+                              : order.status === "dispatched"
+                              ? "bg-blue-100 text-blue-600"
+                              : order.status === "cancelled"
+                              ? "bg-red-100 text-red-600"
+                              : order.status === "pending"
+                              ? "bg-yellow-100 text-yellow-600"
+                              : "bg-orange-100 text-orange-600"
+                          }`}
+                        >
+                          {order.status}
+                        </span>
 
-    {/* STATUS BADGE */}
-    <span
-      className={`px-3 py-1 text-xs rounded-full font-medium capitalize ${
-        order.status === "paid"
-          ? "bg-green-100 text-green-600"
-          : order.status === "dispatched"
-          ? "bg-blue-100 text-blue-600"
-          : order.status === "cancelled"
-          ? "bg-red-100 text-red-600"
-          : "bg-orange-100 text-orange-600"
-      }`}
-    >
-      {order.status}
-    </span>
+                        <select
+                          disabled={updatingId === order.id}
+                          value={selectedStatus[order.id] || ""}
+                          onChange={(e) => {
+                            const value = e.target.value;
 
-    {/* DROPDOWN WRAPPER */}
-    <div className="relative">
-      <select
-        disabled={updatingId === order.id}
-        value={selectedStatus[order.id] || ""}
-        onChange={(e) => {
-          const value = e.target.value;
+                            setSelectedStatus((prev) => ({
+                              ...prev,
+                              [order.id]: value,
+                            }));
 
-          setSelectedStatus((prev) => ({
-            ...prev,
-            [order.id]: value,
-          }));
-
-          handleStatusChange(order.id, value);
-        }}
-        className="border border-gray-300 bg-white px-3 py-1 pr-8 rounded-lg text-xs shadow-sm focus:ring-2 focus:ring-indigo-400 outline-none disabled:opacity-70 appearance-none"
-      >
-        <option value="" disabled>
-          {updatingId === order.id ? "Updating..." : "Change"}
-        </option>
-        <option value="dispatched">Dispatched</option>
-        <option value="cancelled">Cancelled</option>
-      </select>
-
-      {/* RIGHT ICON AREA */}
-      <div className="absolute right-2 top-1 flex items-center">
-        {/* spinner inside */}
-        {updatingId === order.id && (
-          <span className="w-3 h-3 border-2 border-gray-300 border-t-indigo-500 rounded-full animate-spin"></span>
-        )}
-
-        {/* tick inside */}
-        {updatedId === order.id && (
-          <span className="text-green-500 text-sm font-bold">✓</span>
-        )}
-
-        {!updatingId && !updatedId && (
-          <span className="text-gray-400 text-xs">▼</span>
-        )}
-      </div>
-    </div>
-
-  </div>
-</td>
+                            handleStatusChange(order.id, value);
+                          }}
+                          className="border px-2 py-1 text-xs rounded"
+                        >
+                          <option value="" disabled>
+                            {updatingId === order.id
+                              ? "Updating..."
+                              : "Change"}
+                          </option>
+                          <option value="dispatched">
+                            Dispatched
+                          </option>
+                          <option value="cancelled">
+                            Cancelled
+                          </option>
+                        </select>
+                      </div>
+                    </td>
 
                     {/* ACTION */}
                     <td className="px-6 py-4 text-center">
                       <button
-                        onClick={() => navigate(`/upcoming-orders/${order.id}`)}
-                        className="px-4 py-1.5 text-sm bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition"
+                        onClick={() =>
+                          navigate(`/upcoming-orders/${order.id}`)
+                        }
+                        className="px-4 py-1.5 text-sm bg-indigo-500 text-white rounded-lg hover:bg-indigo-600"
                       >
                         View
                       </button>
@@ -230,11 +295,11 @@ export default function UpcomingOrders() {
 
             {/* PAGINATION */}
             <div className="flex justify-center items-center px-6 py-4">
-              <div className="flex items-center gap-2">
+              <div className="flex gap-2">
                 <button
                   disabled={!previous}
                   onClick={() => setPage((p) => p - 1)}
-                  className="px-3 py-1 rounded border text-sm disabled:opacity-40"
+                  className="px-3 py-1 border rounded text-sm disabled:opacity-40"
                 >
                   Prev
                 </button>
@@ -246,7 +311,7 @@ export default function UpcomingOrders() {
                 <button
                   disabled={!next}
                   onClick={() => setPage((p) => p + 1)}
-                  className="px-3 py-1 rounded border text-sm disabled:opacity-40"
+                  className="px-3 py-1 border rounded text-sm disabled:opacity-40"
                 >
                   Next
                 </button>

@@ -34,3 +34,14 @@ export const rejectDriverLeave = async (id) => {
   );
   return res.data;
 };
+
+// ✅ TRANSACTIONS REPORT
+export const fetchTransactionsReport = async () => {
+  const res = await axiosInstance.get("/admin/transactions/");
+  return res.data;
+};
+
+export const fetchTransactionById = async (id) => {
+  const res = await axiosInstance.get(`/admin/transactions/${id}/`);
+  return res.data;
+};

@@ -35,3 +35,32 @@ export const updateOrderStatus = async (id, payload) => {
   );
   return response.data;
 };
+
+export const fetchScheduledOrders = async (page = 1) => {
+  const response = await axiosInstance.get(
+    `/admin/orders/scheduled/?page=${page}`
+  );
+  return response.data;
+};
+
+
+export const fetchInstantOrders = async (page = 1) => {
+  const response = await axiosInstance.get(
+    `/admin/orders/instant/?page=${page}`
+  );
+  return response.data;
+};
+
+export const fetchCompletedOrders = async (page = 1) => {
+  const response = await axiosInstance.get(
+    `/admin/orders/completed/?page=${page}`
+  );
+  return response.data;
+};
+// view completed order by id ✅
+export const fetchCompletedOrderDetails = async (orderId) => {
+  const response = await axiosInstance.get(
+    `/admin/orders/completed/${orderId}/`
+  );
+  return response.data;
+};

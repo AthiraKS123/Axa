@@ -120,8 +120,7 @@ const AddCategoryModal = ({ onClose, onSuccess, editData }) => {
         response = await addNewCategory(payload);
       }
 
-      onSuccess(response);
-      onClose();
+onSuccess(response?.data || response);      onClose();
     } catch (err) {
       console.error("Error:", err);
       setError(isEdit ? "Failed to update category" : "Failed to add category");
